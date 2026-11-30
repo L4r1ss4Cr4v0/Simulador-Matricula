@@ -12,6 +12,22 @@ export interface Usuario {
   perfil: Perfil;
 }
 
+export interface Aluno extends Usuario {
+  matricula: string;
+  cursoId: string;
+}
+
+export interface Professor extends Usuario {
+  titulacao: string | null;
+}
+
+export interface DadosPessoa {
+  nome: string;
+  email: string;
+  login: string;
+  senha: string;
+}
+
 export interface Disciplina {
   id: string;
   codigo: string;
@@ -160,6 +176,22 @@ export const api = {
   salvarCurso: (id: string, c: Omit<Curso, "id">) =>
     req<Curso>(`/cursos/${id}`, PUT(c)),
   removerCurso: (id: string) => req<void>(`/cursos/${id}`, DELETE),
+
+  alunos: () => req<Aluno[]>("/alunos"),
+  criarAluno: (a: DadosPessoa & { matricula: string; cursoId: string }) =>
+    req<Aluno>("/alunos", POST(a)),
+  salvarAluno: (
+    id: string,
+    a: DadosPessoa & { matricula: string; cursoId: string },
+  ) => req<Aluno>(`/alunos/${id}`, PUT(a)),
+  removerAluno: (id: string) => req<void>(`/alunos/${id}`, DELETE),
+
+  professores: () => req<Professor[]>("/professores"),
+  criarProfessor: (p: DadosPessoa & { titulacao: string }) =>
+    req<Professor>("/professores", POST(p)),
+  salvarProfessor: (id: string, p: DadosPessoa & { titulacao: string }) =>
+    req<Professor>(`/professores/${id}`, PUT(p)),
+  removerProfessor: (id: string) => req<void>(`/professores/${id}`, DELETE),
 };
 
 const moeda = new Intl.NumberFormat("pt-BR", {
