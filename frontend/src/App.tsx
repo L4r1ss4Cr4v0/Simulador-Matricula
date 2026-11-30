@@ -9,6 +9,7 @@ import { Periodos } from "./pages/secretaria/Periodos";
 import { Curriculos } from "./pages/secretaria/Curriculos";
 import { Cobrancas } from "./pages/secretaria/Cobrancas";
 import { Turmas } from "./pages/secretaria/Turmas";
+import { MinhasTurmas } from "./pages/professor/MinhasTurmas";
 import { Matricula } from "./pages/aluno/Matricula";
 import { MinhasMatriculas } from "./pages/aluno/MinhasMatriculas";
 
@@ -98,7 +99,7 @@ export function App() {
         path="/professor"
         element={
           <Layout perfil="PROFESSOR">
-            <Inicio />
+            <MinhasTurmas />
           </Layout>
         }
       />

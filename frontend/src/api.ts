@@ -134,6 +134,19 @@ export interface Oferta {
   limiteOptativas: number;
 }
 
+export interface AlunoResumo {
+  id: string;
+  nome: string;
+  matricula: string;
+  email: string | null;
+  tipo: TipoMatricula;
+}
+
+export interface TurmaComAlunos {
+  turma: Turma;
+  alunos: AlunoResumo[];
+}
+
 export interface Periodo {
   id: string;
   semestre: string;
@@ -308,6 +321,7 @@ export const api = {
   salvarProfessor: (id: string, p: DadosPessoa & { titulacao: string }) =>
     req<Professor>(`/professores/${id}`, PUT(p)),
   removerProfessor: (id: string) => req<void>(`/professores/${id}`, DELETE),
+  minhasTurmas: () => req<TurmaComAlunos[]>("/professores/eu/turmas"),
 
   periodos: () => req<Periodo[]>("/periodos"),
   periodoAtual: () =>

@@ -45,7 +45,7 @@ export const MENU: Record<Perfil, [string, string][]> = {
     ["/aluno", "Matrícula"],
     ["/aluno/matriculas", "Minhas matrículas"],
   ],
-  PROFESSOR: [["/professor", "Início"]],
+  PROFESSOR: [["/professor", "Minhas turmas"]],
 };
 
 export function Layout({
