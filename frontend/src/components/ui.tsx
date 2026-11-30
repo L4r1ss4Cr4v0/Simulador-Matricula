@@ -378,7 +378,7 @@ export function Busca({
   placeholder: string;
 }) {
   return (
-    <div className="flex h-11 w-[280px] items-center gap-2.5 rounded-md border border-line bg-white px-3.5 text-muted focus-within:border-ink">
+    <div className="flex h-11 w-[260px] max-w-full items-center gap-2.5 rounded-md border border-line bg-white px-3.5 text-muted focus-within:border-ink">
       <Icon name="search" size={17} />
       <input
         className="w-full bg-transparent text-sm text-ink outline-none"

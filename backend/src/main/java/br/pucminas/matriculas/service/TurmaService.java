@@ -1,6 +1,8 @@
 package br.pucminas.matriculas.service;
 
 import br.pucminas.matriculas.dto.TurmaView;
+import br.pucminas.matriculas.model.Curriculo;
+import br.pucminas.matriculas.model.Curso;
 import br.pucminas.matriculas.model.Disciplina;
 import br.pucminas.matriculas.model.Professor;
 import br.pucminas.matriculas.model.StatusTurma;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -38,10 +41,12 @@ public class TurmaService {
     public List<TurmaView> visoes(List<Turma> turmas) {
         Map<String, Disciplina> porDisciplina = disciplinas.porIds(turmas.stream().map(Turma::getDisciplinaId).toList());
         Map<String, Professor> porProfessor = professores(turmas.stream().map(Turma::getProfessorId).toList());
+        Map<String, String> cursoDaTurma = cursos(turmas.stream().map(Turma::getId).toList());
         return turmas.stream()
                 .map(t -> {
                     Professor p = porProfessor.get(t.getProfessorId());
-                    return new TurmaView(t.getId(), t.getSemestre(), porDisciplina.get(t.getDisciplinaId()),
+                    return new TurmaView(t.getId(), t.getSemestre(), cursoDaTurma.getOrDefault(t.getId(), "—"),
+                            porDisciplina.get(t.getDisciplinaId()),
                             t.getProfessorId(), p == null ? "—" : p.getNome(), t.getInscritos(), t.getVagas(), t.getStatus());
                 })
                 .sorted(Comparator.comparing(v -> v.disciplina() == null ? "" : v.disciplina().getCodigo()))
@@ -103,6 +108,16 @@ public class TurmaService {
             mongo.updateFirst(query(where("id").is(t.getId())), Update.update("status", t.getStatus()), Turma.class);
         });
         return turmas;
+    }
+
+    private Map<String, String> cursos(Collection<String> turmaIds) {
+        if (turmaIds.isEmpty()) return Map.of();
+        List<Curriculo> curriculos = mongo.find(query(where("turmaIds").in(turmaIds)), Curriculo.class);
+        Map<String, String> nomes = mongo.find(query(where("id").in(curriculos.stream().map(Curriculo::getCursoId).toList())),
+                Curso.class).stream().collect(Collectors.toMap(Curso::getId, Curso::getNome));
+        Map<String, String> resultado = new HashMap<>();
+        curriculos.forEach(c -> c.getTurmaIds().forEach(id -> resultado.put(id, nomes.getOrDefault(c.getCursoId(), "—"))));
+        return resultado;
     }
 
     private Map<String, Professor> professores(Collection<String> ids) {

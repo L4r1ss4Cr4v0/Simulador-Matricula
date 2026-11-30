@@ -48,7 +48,7 @@ export function Turmas() {
   const filtradas = (turmas ?? []).filter(
     (t) =>
       !termo ||
-      `${t.disciplina.codigo} ${t.disciplina.nome} ${t.professorNome}`.toLowerCase().includes(termo),
+      `${t.disciplina.codigo} ${t.disciplina.nome} ${t.professorNome} ${t.cursoNome}`.toLowerCase().includes(termo),
   );
   const periodo = periodos.find((p) => p.semestre === semestre);
 
@@ -82,7 +82,7 @@ export function Turmas() {
       {erro && <Notice tone="danger">{erro}</Notice>}
       {!turmas && !erro && <Loading />}
       {turmas && (
-        <div className="-mx-8 overflow-x-auto px-8 pb-2">
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8">
           <div className="grid min-w-[1100px] grid-cols-4 items-start gap-4">
             {COLUNAS.map(({ status, dica }) => {
               const s = STATUS_TURMA[status];
@@ -111,7 +111,10 @@ export function Turmas() {
                         <p className="text-[12px] font-medium text-muted">{t.disciplina.codigo}</p>
                         <p className="text-[15px] leading-snug font-medium">{t.disciplina.nome}</p>
                       </div>
-                      <p className="text-[13px] text-muted">{t.professorNome}</p>
+                      <p className="text-[13px] text-muted">
+                        {t.professorNome}
+                        <span className="block">{t.cursoNome}</span>
+                      </p>
                       <Ocupacao inscritos={t.inscritos} maximo={MAXIMO_ALUNOS} />
                     </article>
                   ))}

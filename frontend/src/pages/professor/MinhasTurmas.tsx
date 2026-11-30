@@ -57,7 +57,7 @@ export function MinhasTurmas() {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4">
               <div>
                 <p className="text-[12px] font-medium text-muted">
-                  {t.disciplina.codigo} · {t.semestre}
+                  {t.disciplina.codigo} · {t.semestre} · {t.cursoNome}
                 </p>
                 <h2 className="text-lg font-medium">{t.disciplina.nome}</h2>
               </div>

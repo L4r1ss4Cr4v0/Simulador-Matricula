@@ -6,6 +6,7 @@ import br.pucminas.matriculas.model.StatusTurma;
 public record TurmaView(
         String id,
         String semestre,
+        String cursoNome,
         Disciplina disciplina,
         String professorId,
         String professorNome,

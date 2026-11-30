@@ -46,7 +46,7 @@ export function Cobrancas() {
         actions={
           <>
             <Busca valor={busca} onChange={setBusca} placeholder="Aluno ou RA…" />
-            <div className="w-40">
+            <div className="w-52">
               <Select aria-label="Semestre" value={semestre} onChange={(e) => setSemestre(e.target.value)}>
                 <option value="">Todos os semestres</option>
                 {periodos.map((p) => (

@@ -48,6 +48,7 @@ export type StatusTurma = "ABERTA" | "LOTADA" | "ATIVA" | "CANCELADA";
 export interface Turma {
   id: string;
   semestre: string;
+  cursoNome: string;
   disciplina: Disciplina;
   professorId: string;
   professorNome: string;
