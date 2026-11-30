@@ -1,0 +1,179 @@
+@startuml classes-dominio
+title Sistema de Matrículas - Diagrama de Classes: domínio (pacote model) (v2)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #112040
+  HeaderBackgroundColor #F3F4F7
+}
+hide empty members
+
+package model {
+
+  enum Perfil {
+    ALUNO
+    PROFESSOR
+    SECRETARIA
+  }
+
+  abstract class Usuario <<Document usuarios>> {
+    - id : String
+    - nome : String
+    - login : String
+    - email : String
+    - senha : String
+    - perfil : Perfil
+  }
+
+  class Aluno {
+    - matricula : String
+    - cursoId : String
+  }
+
+  class Professor {
+    - titulacao : String
+  }
+
+  class Secretaria
+
+  class Curso <<Document cursos>> {
+    - id : String
+    - nome : String
+    - creditos : int
+    - disciplinaIds : List<String>
+    + contemDisciplina(disciplinaId : String) : boolean
+  }
+
+  class Disciplina <<Document disciplinas>> {
+    - id : String
+    - codigo : String
+    - nome : String
+    - creditos : int
+    - valor : BigDecimal
+  }
+
+  class Curriculo <<Document curriculos>> {
+    - id : String
+    - semestre : String
+    - cursoId : String
+    - turmaIds : List<String>
+    - geradoEm : Instant
+    + adicionarTurma(turmaId : String) : void
+    + removerTurma(turmaId : String) : void
+  }
+
+  class Turma <<Document turmas>> {
+    + {static} MAXIMO_ALUNOS : int = 60
+    + {static} MINIMO_ALUNOS : int = 3
+    - id : String
+    - semestre : String
+    - disciplinaId : String
+    - professorId : String
+    - inscritos : int
+    - status : StatusTurma
+    + aceitaInscricoes() : boolean
+    + getVagas() : int
+    + consolidar() : void
+  }
+
+  enum StatusTurma {
+    ABERTA
+    LOTADA
+    ATIVA
+    CANCELADA
+  }
+
+  class PeriodoMatricula <<Document periodos>> {
+    - id : String
+    - semestre : String
+    - inicio : LocalDateTime
+    - fim : LocalDateTime
+    - encerrado : boolean
+    - encerradoEm : LocalDateTime
+    + estaAberto(agora : LocalDateTime) : boolean
+    + venceu(agora : LocalDateTime) : boolean
+    + encerrar(agora : LocalDateTime) : void
+  }
+
+  class Matricula <<Document matriculas>> {
+    - id : String
+    - alunoId : String
+    - turmaId : String
+    - disciplinaId : String
+    - semestre : String
+    - tipo : TipoMatricula
+    - status : StatusMatricula
+    - criadaEm : Instant
+    - canceladaEm : Instant
+    + estaAtiva() : boolean
+    + cancelar(quando : Instant) : void
+    + cancelarPorTurma(quando : Instant) : void
+  }
+
+  enum TipoMatricula {
+    OBRIGATORIA(4)
+    OPTATIVA(2)
+    - limite : int
+    + getLimite() : int
+  }
+
+  enum StatusMatricula {
+    ATIVA
+    CANCELADA
+    TURMA_CANCELADA
+  }
+
+  class Cobranca <<Document cobrancas>> {
+    - id : String
+    - alunoId : String
+    - semestre : String
+    - itens : List<ItemCobranca>
+    - valorTotal : BigDecimal
+    - notificadaEm : Instant
+    - notificacoes : int
+    + atualizar(itens : List<ItemCobranca>, quando : Instant) : void
+  }
+
+  class ItemCobranca {
+    - disciplinaCodigo : String
+    - disciplinaNome : String
+    - creditos : int
+    - valor : BigDecimal
+  }
+}
+
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+Usuario --> Perfil
+
+Aluno "*" --> "1" Curso : cursa >
+Curso "*" o-- "1..*" Disciplina : é constituído por >
+Curriculo "*" --> "1" Curso : do curso >
+Curriculo "1" *-- "*" Turma : oferece >
+Turma "*" --> "1" Disciplina : de >
+Turma "*" --> "1" Professor : lecionada por >
+Turma --> StatusTurma
+PeriodoMatricula "1" .. "*" Curriculo : mesmo semestre
+Matricula "*" --> "1" Aluno : do >
+Matricula "0..60" --> "1" Turma : em >
+Matricula --> TipoMatricula
+Matricula --> StatusMatricula
+Cobranca "*" --> "1" Aluno : cobra >
+Cobranca "1" *-- "*" ItemCobranca
+
+note bottom of Turma
+  Inscrições encerradas ao atingir 60 (LOTADA).
+  No fim do período: >= 3 inscritos => ATIVA,
+  senão CANCELADA.
+end note
+
+note bottom of Matricula
+  Por aluno e semestre: até 4 OBRIGATORIA
+  e até 2 OPTATIVA com status ATIVA.
+end note
+
+note "Associações guardadas como referência por id\n(documentos separados no MongoDB)." as N1
+@enduml

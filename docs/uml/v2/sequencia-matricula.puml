@@ -1,0 +1,56 @@
+@startuml sequencia-matricula
+title Sistema de Matrículas - Diagrama de Sequência: matricular-se em disciplina (v2)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+autonumber
+
+actor Aluno
+participant "Front-end\n(React)" as FE
+participant "Spring Security\n(filtro JWT)" as SEC
+participant MatriculaController as C
+participant MatriculaService as S
+participant PeriodoMatriculaService as P
+participant CurriculoService as CU
+participant TurmaService as T
+participant CobrancaService as CB
+database MongoDB as DB
+
+Aluno -> FE : escolhe a disciplina e o tipo
+FE -> SEC : POST /api/matriculas {turmaId, tipo}\nAuthorization: Bearer <token>
+SEC -> SEC : valida assinatura e perfil ALUNO
+SEC -> C : matricular(jwt, req)
+C -> S : matricular(alunoId = jwt.sub, req)
+S -> P : aberto()
+P -> DB : período do momento
+alt nenhum período aberto
+  S --> C : 409 "O período de matrícula está fechado."
+end
+S -> CU : doCurso(aluno.cursoId, periodo.semestre)
+alt turma fora do currículo do curso
+  S --> C : 400 "Essa disciplina não é oferecida para o seu curso."
+end
+S -> DB : matrículas ativas do aluno no semestre
+alt limite do tipo atingido (4 ou 2) ou disciplina repetida
+  S --> C : 409 com o motivo
+end
+S -> T : reservarVaga(turmaId)
+T -> DB : findAndModify {status: ABERTA, inscritos < 60}\n$inc inscritos
+alt turma lotada
+  T --> S : null
+  S --> C : 409 "As inscrições desta disciplina estão encerradas."
+else vaga reservada
+  T -> DB : se inscritos = 60, status = LOTADA
+  S -> DB : insere Matricula (ATIVA)
+  S -> DB : reconta as matrículas ativas do aluno
+  alt outra requisição simultânea passou do limite
+    S -> DB : remove a Matricula
+    S -> T : liberarVaga(turmaId)
+    S --> C : 409 "Outra matrícula sua foi registrada ao mesmo tempo."
+  end
+  S -> CB : notificar(alunoId, semestre)
+  CB -> DB : grava Cobranca com itens e valor total
+  S --> C : MatriculaView
+  C --> FE : 201 Created
+  FE --> Aluno : matrícula confirmada
+end
+@enduml
