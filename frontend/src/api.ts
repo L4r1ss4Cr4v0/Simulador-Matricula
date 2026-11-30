@@ -12,6 +12,21 @@ export interface Usuario {
   perfil: Perfil;
 }
 
+export interface Disciplina {
+  id: string;
+  codigo: string;
+  nome: string;
+  creditos: number;
+  valor: number;
+}
+
+export interface Curso {
+  id: string;
+  nome: string;
+  creditos: number;
+  disciplinaIds: string[];
+}
+
 export interface Sessao {
   token: string;
   expiraEm: string;
@@ -132,9 +147,20 @@ export const api = {
   login: (login: string, senha: string) =>
     req<Sessao>("/auth/login", POST({ login, senha })),
   eu: () => req<Usuario>("/auth/eu"),
-};
 
-export const http = { req, POST, PUT, DELETE };
+  disciplinas: () => req<Disciplina[]>("/disciplinas"),
+  criarDisciplina: (d: Omit<Disciplina, "id">) =>
+    req<Disciplina>("/disciplinas", POST(d)),
+  salvarDisciplina: (id: string, d: Omit<Disciplina, "id">) =>
+    req<Disciplina>(`/disciplinas/${id}`, PUT(d)),
+  removerDisciplina: (id: string) => req<void>(`/disciplinas/${id}`, DELETE),
+
+  cursos: () => req<Curso[]>("/cursos"),
+  criarCurso: (c: Omit<Curso, "id">) => req<Curso>("/cursos", POST(c)),
+  salvarCurso: (id: string, c: Omit<Curso, "id">) =>
+    req<Curso>(`/cursos/${id}`, PUT(c)),
+  removerCurso: (id: string) => req<void>(`/cursos/${id}`, DELETE),
+};
 
 const moeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",

@@ -3,6 +3,7 @@ import { AREA, usuarioLogado } from "./api";
 import { Layout } from "./components/Layout";
 import { Inicio } from "./pages/Inicio";
 import { Login } from "./pages/Login";
+import { Cursos } from "./pages/secretaria/Cursos";
 
 function Raiz() {
   const u = usuarioLogado();
@@ -19,6 +20,14 @@ export function App() {
         element={
           <Layout perfil="SECRETARIA">
             <Inicio />
+          </Layout>
+        }
+      />
+      <Route
+        path="/secretaria/cursos"
+        element={
+          <Layout perfil="SECRETARIA">
+            <Cursos />
           </Layout>
         }
       />

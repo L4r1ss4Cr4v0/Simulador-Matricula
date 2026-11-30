@@ -16,7 +16,7 @@ public class Curso {
     private List<String> disciplinaIds = new ArrayList<>();
 
     public boolean contemDisciplina(String disciplinaId) {
-        throw new UnsupportedOperationException("Não implementado");
+        return disciplinaIds.contains(disciplinaId);
     }
 
     public String getId() { return id; }

@@ -32,7 +32,10 @@ export function Logo({
 }
 
 export const MENU: Record<Perfil, [string, string][]> = {
-  SECRETARIA: [["/secretaria", "Início"]],
+  SECRETARIA: [
+    ["/secretaria", "Início"],
+    ["/secretaria/cursos", "Cursos"],
+  ],
   ALUNO: [["/aluno", "Início"]],
   PROFESSOR: [["/professor", "Início"]],
 };

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -326,5 +327,119 @@ export function Modal({
         )}
       </div>
     </div>
+  );
+}
+
+export function Tabela({
+  colunas,
+  children,
+}: {
+  colunas: (string | [string, string])[];
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line">
+      <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+        <thead className="bg-stage text-[12px] tracking-wider text-muted uppercase">
+          <tr>
+            {colunas.map((c) => {
+              const [rotulo, classe] = typeof c === "string" ? [c, ""] : c;
+              return (
+                <th key={rotulo} className={`px-4 py-3 font-medium ${classe}`}>
+                  {rotulo}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Td({
+  children,
+  className = "",
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
+  return <td className={`px-4 py-3 align-middle ${className}`}>{children}</td>;
+}
+
+export function Busca({
+  valor,
+  onChange,
+  placeholder,
+}: {
+  valor: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="flex h-11 w-[280px] items-center gap-2.5 rounded-md border border-line bg-white px-3.5 text-muted focus-within:border-ink">
+      <Icon name="search" size={17} />
+      <input
+        className="w-full bg-transparent text-sm text-ink outline-none"
+        placeholder={placeholder}
+        aria-label={placeholder}
+        value={valor}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
+export function Confirmar({
+  titulo,
+  texto,
+  acao,
+  onConfirmar,
+  onFechar,
+}: {
+  titulo: string;
+  texto: ReactNode;
+  acao: string;
+  onConfirmar: () => Promise<void>;
+  onFechar: () => void;
+}) {
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  return (
+    <Modal
+      title={titulo}
+      onClose={onFechar}
+      width={460}
+      footer={
+        <>
+          <Button variant="outline" onClick={onFechar}>
+            Voltar
+          </Button>
+          <Button
+            variant="danger"
+            disabled={enviando}
+            onClick={async () => {
+              setEnviando(true);
+              setErro("");
+              try {
+                await onConfirmar();
+                onFechar();
+              } catch (e) {
+                setErro((e as Error).message);
+                setEnviando(false);
+              }
+            }}
+          >
+            {acao}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4 text-[15px]">
+        <div>{texto}</div>
+        {erro && <Notice tone="danger">{erro}</Notice>}
+      </div>
+    </Modal>
   );
 }
