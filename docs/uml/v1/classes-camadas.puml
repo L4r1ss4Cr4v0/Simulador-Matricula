@@ -1,0 +1,205 @@
+@startuml classes-camadas
+title Sistema de Matrículas - Diagrama de Classes: controllers, services e segurança (v1)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #112040
+  HeaderBackgroundColor #F3F4F7
+}
+skinparam linetype ortho
+hide empty members
+left to right direction
+
+package controller {
+  class AuthController {
+    + login(req : LoginRequest) : SessaoResponse
+    + eu(jwt : Jwt) : Usuario
+  }
+  class CursoController {
+    + listar() : List<Curso>
+    + buscar(id) : Curso
+    + criar(req : CursoRequest) : Curso
+    + atualizar(id, req : CursoRequest) : Curso
+    + remover(id) : void
+  }
+  class DisciplinaController {
+    + listar() : List<Disciplina>
+    + buscar(id) : Disciplina
+    + criar(req : DisciplinaRequest) : Disciplina
+    + atualizar(id, req : DisciplinaRequest) : Disciplina
+    + remover(id) : void
+  }
+  class AlunoController {
+    + listar() : List<Aluno>
+    + buscar(id) : Aluno
+    + criar(req : AlunoRequest) : Aluno
+    + atualizar(id, req : AlunoRequest) : Aluno
+    + remover(id) : void
+  }
+  class ProfessorController {
+    + listar() : List<Professor>
+    + buscar(id) : Professor
+    + criar(req : ProfessorRequest) : Professor
+    + atualizar(id, req : ProfessorRequest) : Professor
+    + remover(id) : void
+    + minhasTurmas(jwt : Jwt) : List<TurmaAlunosView>
+  }
+  class CurriculoController {
+    + listar(semestre) : List<CurriculoView>
+    + buscar(id) : CurriculoView
+    + gerar(req : CurriculoRequest) : CurriculoView
+    + adicionarTurma(id, req : TurmaRequest) : CurriculoView
+    + removerTurma(id, turmaId) : CurriculoView
+  }
+  class TurmaController {
+    + listar(semestre) : List<TurmaView>
+  }
+  class PeriodoMatriculaController {
+    + listar() : List<PeriodoMatricula>
+    + atual() : PeriodoMatricula
+    + criar(req : PeriodoRequest) : PeriodoMatricula
+    + encerrar(id) : PeriodoMatricula
+  }
+  class MatriculaController {
+    + oferta(jwt : Jwt) : OfertaView
+    + minhas(jwt : Jwt) : List<MatriculaView>
+    + matricular(jwt : Jwt, req : MatriculaRequest) : MatriculaView
+    + cancelar(jwt : Jwt, id) : MatriculaView
+  }
+  class CobrancaController {
+    + listar(semestre) : List<CobrancaView>
+    + minhas(jwt : Jwt) : List<Cobranca>
+  }
+  class ErroController <<RestControllerAdvice>> {
+    + tratar(ex : Exception) : ResponseEntity<Erro>
+  }
+}
+
+package service {
+  class AuthService {
+    + login(login, senha) : SessaoResponse
+    + usuario(id) : Usuario
+    + definirCredenciais(u : Usuario, login, senha) : void
+  }
+  class CursoService {
+    + listar() : List<Curso>
+    + buscar(id) : Curso
+    + criar(req) : Curso
+    + atualizar(id, req) : Curso
+    + remover(id) : void
+  }
+  class DisciplinaService {
+    + listar() : List<Disciplina>
+    + buscar(id) : Disciplina
+    + porIds(ids) : Map<String, Disciplina>
+    + criar(req) : Disciplina
+    + atualizar(id, req) : Disciplina
+    + remover(id) : void
+  }
+  class AlunoService {
+    + listar() : List<Aluno>
+    + buscar(id) : Aluno
+    + criar(req) : Aluno
+    + atualizar(id, req) : Aluno
+    + remover(id) : void
+  }
+  class ProfessorService {
+    + listar() : List<Professor>
+    + buscar(id) : Professor
+    + criar(req) : Professor
+    + atualizar(id, req) : Professor
+    + remover(id) : void
+    + turmasComAlunos(professorId) : List<TurmaAlunosView>
+  }
+  class CurriculoService {
+    + listar(semestre) : List<CurriculoView>
+    + buscar(id) : CurriculoView
+    + doCurso(cursoId, semestre) : Optional<Curriculo>
+    + gerar(req) : CurriculoView
+    + adicionarTurma(id, req) : CurriculoView
+    + removerTurma(id, turmaId) : CurriculoView
+  }
+  class TurmaService {
+    + listar(semestre) : List<TurmaView>
+    + visoes(turmas) : List<TurmaView>
+    + reservarVaga(turmaId) : Turma
+    + liberarVaga(turmaId) : void
+    + consolidar(semestre) : List<Turma>
+  }
+  class PeriodoMatriculaService {
+    + listar() : List<PeriodoMatricula>
+    + aberto() : Optional<PeriodoMatricula>
+    + doSemestre(semestre) : Optional<PeriodoMatricula>
+    + criar(req) : PeriodoMatricula
+  }
+  class EncerramentoPeriodoService {
+    + encerrar(periodoId) : PeriodoMatricula
+    + encerrarVencidos() : void
+  }
+  class MatriculaService {
+    + oferta(alunoId) : OfertaView
+    + minhas(alunoId) : List<MatriculaView>
+    + matricular(alunoId, req) : MatriculaView
+    + cancelar(alunoId, matriculaId) : MatriculaView
+    + cancelarPorTurma(turmaId) : Set<String>
+  }
+  class CobrancaService {
+    + notificar(alunoId, semestre) : Cobranca
+    + listar(semestre) : List<CobrancaView>
+    + doAluno(alunoId) : List<Cobranca>
+  }
+  class DadosIniciaisService <<CommandLineRunner>> {
+    + run(args) : void
+  }
+}
+
+package security {
+  class SecurityConfig {
+    + filtros(http) : SecurityFilterChain
+    + passwordEncoder() : PasswordEncoder
+    + jwtEncoder() : JwtEncoder
+    + jwtDecoder() : JwtDecoder
+    + perfis() : JwtAuthenticationConverter
+    + cors() : CorsConfigurationSource
+  }
+  class TokenService {
+    + gerar(u : Usuario) : SessaoResponse
+  }
+  class TentativasLogin {
+    + verificar(login) : void
+    + registrarFalha(login) : void
+    + limpar(login) : void
+  }
+}
+
+AuthController --> AuthService
+CursoController --> CursoService
+DisciplinaController --> DisciplinaService
+AlunoController --> AlunoService
+ProfessorController --> ProfessorService
+CurriculoController --> CurriculoService
+TurmaController --> TurmaService
+PeriodoMatriculaController --> PeriodoMatriculaService
+PeriodoMatriculaController --> EncerramentoPeriodoService
+MatriculaController --> MatriculaService
+CobrancaController --> CobrancaService
+
+AuthService --> TokenService
+AuthService --> TentativasLogin
+AlunoService --> AuthService
+ProfessorService --> AuthService
+CursoService --> DisciplinaService
+CurriculoService --> TurmaService
+CurriculoService --> DisciplinaService
+CurriculoService --> PeriodoMatriculaService
+EncerramentoPeriodoService --> PeriodoMatriculaService
+EncerramentoPeriodoService --> TurmaService
+EncerramentoPeriodoService --> MatriculaService
+EncerramentoPeriodoService --> CobrancaService
+MatriculaService --> PeriodoMatriculaService
+MatriculaService --> CurriculoService
+MatriculaService --> TurmaService
+MatriculaService --> CobrancaService
+@enduml
