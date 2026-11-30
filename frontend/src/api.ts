@@ -99,6 +99,41 @@ export interface CobrancaAluno {
   alunoMatricula: string;
 }
 
+export type TipoMatricula = "OBRIGATORIA" | "OPTATIVA";
+export type StatusMatricula = "ATIVA" | "CANCELADA" | "TURMA_CANCELADA";
+
+export const TIPO: Record<TipoMatricula, string> = {
+  OBRIGATORIA: "Obrigatória",
+  OPTATIVA: "Optativa",
+};
+
+export const STATUS_MATRICULA: Record<StatusMatricula, [string, string]> = {
+  ATIVA: ["Ativa", "#2f855a"],
+  CANCELADA: ["Cancelada por você", "#6b7385"],
+  TURMA_CANCELADA: ["Disciplina cancelada", "#c0392b"],
+};
+
+export interface Matricula {
+  id: string;
+  semestre: string;
+  tipo: TipoMatricula;
+  status: StatusMatricula;
+  criadaEm: string;
+  canceladaEm: string | null;
+  turma: Turma;
+}
+
+export interface Oferta {
+  periodo: Periodo | null;
+  cursoNome: string;
+  turmas: Turma[];
+  matriculas: Matricula[];
+  obrigatorias: number;
+  optativas: number;
+  limiteObrigatorias: number;
+  limiteOptativas: number;
+}
+
 export interface Periodo {
   id: string;
   semestre: string;
@@ -300,6 +335,12 @@ export const api = {
       semestre ? `/cobrancas?semestre=${encodeURIComponent(semestre)}` : "/cobrancas",
     ),
   minhasCobrancas: () => req<Cobranca[]>("/cobrancas/minhas"),
+  oferta: () => req<Oferta>("/matriculas/oferta"),
+  minhasMatriculas: () => req<Matricula[]>("/matriculas/minhas"),
+  matricular: (turmaId: string, tipo: TipoMatricula) =>
+    req<Matricula>("/matriculas", POST({ turmaId, tipo })),
+  cancelarMatricula: (id: string) =>
+    req<Matricula>(`/matriculas/${id}/cancelar`, POST()),
   turmas: (semestre: string) =>
     req<Turma[]>(`/turmas?semestre=${encodeURIComponent(semestre)}`),
 };

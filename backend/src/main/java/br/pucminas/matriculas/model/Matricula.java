@@ -24,15 +24,17 @@ public class Matricula {
     private Instant canceladaEm;
 
     public boolean estaAtiva() {
-        throw new UnsupportedOperationException("Não implementado");
+        return status == StatusMatricula.ATIVA;
     }
 
     public void cancelar(Instant quando) {
-        throw new UnsupportedOperationException("Não implementado");
+        this.status = StatusMatricula.CANCELADA;
+        this.canceladaEm = quando;
     }
 
     public void cancelarPorTurma(Instant quando) {
-        throw new UnsupportedOperationException("Não implementado");
+        this.status = StatusMatricula.TURMA_CANCELADA;
+        this.canceladaEm = quando;
     }
 
     public String getId() { return id; }

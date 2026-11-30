@@ -8,6 +8,8 @@ import { Pessoas } from "./pages/secretaria/Pessoas";
 import { Periodos } from "./pages/secretaria/Periodos";
 import { Curriculos } from "./pages/secretaria/Curriculos";
 import { Cobrancas } from "./pages/secretaria/Cobrancas";
+import { Matricula } from "./pages/aluno/Matricula";
+import { MinhasMatriculas } from "./pages/aluno/MinhasMatriculas";
 
 function Raiz() {
   const u = usuarioLogado();
@@ -71,7 +73,15 @@ export function App() {
         path="/aluno"
         element={
           <Layout perfil="ALUNO">
-            <Inicio />
+            <Matricula />
+          </Layout>
+        }
+      />
+      <Route
+        path="/aluno/matriculas"
+        element={
+          <Layout perfil="ALUNO">
+            <MinhasMatriculas />
           </Layout>
         }
       />
