@@ -21,15 +21,16 @@ public class Turma {
     private StatusTurma status = StatusTurma.ABERTA;
 
     public boolean aceitaInscricoes() {
-        throw new UnsupportedOperationException("Não implementado");
+        return status == StatusTurma.ABERTA && inscritos < MAXIMO_ALUNOS;
     }
 
     public int getVagas() {
-        throw new UnsupportedOperationException("Não implementado");
+        return Math.max(0, MAXIMO_ALUNOS - inscritos);
     }
 
     public void consolidar() {
-        throw new UnsupportedOperationException("Não implementado");
+        if (status == StatusTurma.ABERTA || status == StatusTurma.LOTADA)
+            status = inscritos >= MINIMO_ALUNOS ? StatusTurma.ATIVA : StatusTurma.CANCELADA;
     }
 
     public String getId() { return id; }

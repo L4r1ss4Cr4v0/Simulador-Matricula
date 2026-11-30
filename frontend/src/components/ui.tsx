@@ -184,7 +184,7 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-      <div>
+      <div className="max-w-[680px]">
         <h1 className="text-[28px] leading-tight font-normal tracking-tight">
           {title}
         </h1>
@@ -441,5 +441,42 @@ export function Confirmar({
         {erro && <Notice tone="danger">{erro}</Notice>}
       </div>
     </Modal>
+  );
+}
+
+export function StatusTurmaPill({
+  status,
+  rotulo,
+  cor,
+}: {
+  status: string;
+  rotulo: string;
+  cor: string;
+}) {
+  return (
+    <Pill className="border border-line">
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: cor }} data-status={status} />
+      <span style={{ color: cor }}>{rotulo}</span>
+    </Pill>
+  );
+}
+
+export function Ocupacao({ inscritos, maximo }: { inscritos: number; maximo: number }) {
+  const pct = Math.min(100, (inscritos / maximo) * 100);
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className="h-1.5 w-24 overflow-hidden rounded-full bg-stage-2"
+        role="progressbar"
+        aria-valuenow={inscritos}
+        aria-valuemax={maximo}
+        aria-label="Ocupação da turma"
+      >
+        <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-[13px] whitespace-nowrap tabular-nums">
+        {inscritos}/{maximo}
+      </span>
+    </div>
   );
 }

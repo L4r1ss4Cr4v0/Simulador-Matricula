@@ -20,11 +20,11 @@ public class Curriculo {
     private Instant geradoEm;
 
     public void adicionarTurma(String turmaId) {
-        throw new UnsupportedOperationException("Não implementado");
+        if (!turmaIds.contains(turmaId)) turmaIds.add(turmaId);
     }
 
     public void removerTurma(String turmaId) {
-        throw new UnsupportedOperationException("Não implementado");
+        turmaIds.remove(turmaId);
     }
 
     public String getId() { return id; }

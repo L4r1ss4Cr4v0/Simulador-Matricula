@@ -6,6 +6,7 @@ import { Login } from "./pages/Login";
 import { Cursos } from "./pages/secretaria/Cursos";
 import { Pessoas } from "./pages/secretaria/Pessoas";
 import { Periodos } from "./pages/secretaria/Periodos";
+import { Curriculos } from "./pages/secretaria/Curriculos";
 
 function Raiz() {
   const u = usuarioLogado();
@@ -46,6 +47,14 @@ export function App() {
         element={
           <Layout perfil="SECRETARIA">
             <Periodos />
+          </Layout>
+        }
+      />
+      <Route
+        path="/secretaria/curriculos"
+        element={
+          <Layout perfil="SECRETARIA">
+            <Curriculos />
           </Layout>
         }
       />

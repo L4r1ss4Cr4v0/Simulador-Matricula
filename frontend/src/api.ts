@@ -43,6 +43,39 @@ export interface Curso {
   disciplinaIds: string[];
 }
 
+export type StatusTurma = "ABERTA" | "LOTADA" | "ATIVA" | "CANCELADA";
+
+export interface Turma {
+  id: string;
+  semestre: string;
+  disciplina: Disciplina;
+  professorId: string;
+  professorNome: string;
+  inscritos: number;
+  vagas: number;
+  status: StatusTurma;
+}
+
+export const MAXIMO_ALUNOS = 60;
+export const MINIMO_ALUNOS = 3;
+
+export const STATUS_TURMA: Record<StatusTurma, { rotulo: string; cor: string; fundo: string }> = {
+  ABERTA: { rotulo: "Aberta", cor: "#2b6cb0", fundo: "#eef4fb" },
+  LOTADA: { rotulo: "Lotada", cor: "#b7791f", fundo: "#fbf6ea" },
+  ATIVA: { rotulo: "Ativa", cor: "#2f855a", fundo: "#eef7f2" },
+  CANCELADA: { rotulo: "Cancelada", cor: "#c0392b", fundo: "#fbefed" },
+};
+
+export interface Curriculo {
+  id: string;
+  semestre: string;
+  cursoId: string;
+  cursoNome: string;
+  turmas: Turma[];
+  geradoEm: string;
+  editavel: boolean;
+}
+
 export interface Periodo {
   id: string;
   semestre: string;
@@ -223,6 +256,24 @@ export const api = {
     req<Periodo | undefined>("/periodos/atual").then((p) => p ?? null),
   criarPeriodo: (p: { semestre: string; inicio: string; fim: string }) =>
     req<Periodo>("/periodos", POST(p)),
+
+  curriculos: (semestre?: string) =>
+    req<Curriculo[]>(
+      semestre ? `/curriculos?semestre=${encodeURIComponent(semestre)}` : "/curriculos",
+    ),
+  gerarCurriculo: (c: {
+    semestre: string;
+    cursoId: string;
+    turmas: { disciplinaId: string; professorId: string }[];
+  }) => req<Curriculo>("/curriculos", POST(c)),
+  adicionarTurma: (
+    curriculoId: string,
+    t: { disciplinaId: string; professorId: string },
+  ) => req<Curriculo>(`/curriculos/${curriculoId}/turmas`, POST(t)),
+  removerTurma: (curriculoId: string, turmaId: string) =>
+    req<Curriculo>(`/curriculos/${curriculoId}/turmas/${turmaId}`, DELETE),
+  turmas: (semestre: string) =>
+    req<Turma[]>(`/turmas?semestre=${encodeURIComponent(semestre)}`),
 };
 
 const moeda = new Intl.NumberFormat("pt-BR", {
