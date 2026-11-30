@@ -1,0 +1,44 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AREA, usuarioLogado } from "./api";
+import { Layout } from "./components/Layout";
+import { Inicio } from "./pages/Inicio";
+import { Login } from "./pages/Login";
+
+function Raiz() {
+  const u = usuarioLogado();
+  return <Navigate to={u ? AREA[u.perfil] : "/login"} replace />;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Raiz />} />
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/secretaria"
+        element={
+          <Layout perfil="SECRETARIA">
+            <Inicio />
+          </Layout>
+        }
+      />
+      <Route
+        path="/aluno"
+        element={
+          <Layout perfil="ALUNO">
+            <Inicio />
+          </Layout>
+        }
+      />
+      <Route
+        path="/professor"
+        element={
+          <Layout perfil="PROFESSOR">
+            <Inicio />
+          </Layout>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

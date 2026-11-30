@@ -1,0 +1,68 @@
+import { useState, type FormEvent } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { api, AREA, salvarSessao, usuarioLogado } from "../api";
+import { AuthLayout } from "../components/AuthLayout";
+import { Button, Field, Input, Notice } from "../components/ui";
+
+export function Login() {
+  const navigate = useNavigate();
+  const [login, setLogin] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  const logado = usuarioLogado();
+  if (logado) return <Navigate to={AREA[logado.perfil]} replace />;
+
+  const entrar = async (e: FormEvent) => {
+    e.preventDefault();
+    setErro("");
+    setEnviando(true);
+    try {
+      const s = await api.login(login.trim(), senha);
+      salvarSessao(s);
+      navigate(AREA[s.usuario.perfil], { replace: true });
+    } catch (err) {
+      setErro((err as Error).message);
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      titulo="Sua matrícula, do currículo à sala de aula."
+      subtitulo="Alunos, professores e secretaria entram com o usuário e a senha cadastrados pela universidade."
+    >
+      <form onSubmit={entrar} className="flex flex-col gap-5">
+        <Field label="Usuário">
+          <Input
+            id="login-usuario"
+            placeholder="ana.souza"
+            autoComplete="username"
+            required
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+          />
+        </Field>
+        <Field label="Senha">
+          <Input
+            id="login-senha"
+            type="password"
+            placeholder="••••••••"
+            autoComplete="current-password"
+            required
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+        </Field>
+        {erro && <Notice tone="danger">{erro}</Notice>}
+        <Button type="submit" block size="lg" className="mt-2" disabled={enviando}>
+          {enviando ? "Entrando…" : "Entrar"}
+        </Button>
+        <p className="text-sm text-muted">
+          Esqueceu a senha? Procure a secretaria da universidade.
+        </p>
+      </form>
+    </AuthLayout>
+  );
+}

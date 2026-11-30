@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice">
+  <rect width="900" height="1200" fill="#1a1d24"/>
+  <g fill="none" stroke="#2c3240" stroke-width="1">
+    <path d="M0 150h900M0 300h900M0 450h900M0 600h900M0 750h900M0 900h900M0 1050h900"/>
+    <path d="M150 0v1200M300 0v1200M450 0v1200M600 0v1200M750 0v1200"/>
+  </g>
+  <g transform="translate(150 300)">
+    <rect x="0" y="0" width="600" height="420" rx="14" fill="#232836" stroke="#3a4152"/>
+    <text x="32" y="56" font-family="Outfit, sans-serif" font-size="22" fill="#a3acbf">Semestre 2027/1</text>
+    <text x="32" y="96" font-family="Outfit, sans-serif" font-size="34" fill="#ffffff">Minha grade</text>
+    <g font-family="Outfit, sans-serif" font-size="15" fill="#a3acbf">
+      <text x="32" y="150">SEG</text><text x="152" y="150">TER</text><text x="272" y="150">QUA</text><text x="392" y="150">QUI</text><text x="512" y="150">SEX</text>
+    </g>
+    <rect x="32" y="168" width="104" height="70" rx="8" fill="#3b5bdb"/>
+    <rect x="272" y="168" width="104" height="70" rx="8" fill="#3b5bdb"/>
+    <rect x="152" y="252" width="104" height="70" rx="8" fill="#2f855a"/>
+    <rect x="392" y="252" width="104" height="70" rx="8" fill="#2f855a"/>
+    <rect x="32" y="336" width="104" height="54" rx="8" fill="none" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 6"/>
+    <rect x="512" y="168" width="64" height="70" rx="8" fill="#2c3240"/>
+    <rect x="152" y="168" width="104" height="70" rx="8" fill="#2c3240"/>
+    <rect x="392" y="168" width="104" height="70" rx="8" fill="#2c3240"/>
+    <rect x="32" y="252" width="104" height="70" rx="8" fill="#2c3240"/>
+    <rect x="272" y="252" width="104" height="70" rx="8" fill="#2c3240"/>
+    <rect x="512" y="252" width="64" height="70" rx="8" fill="#2c3240"/>
+    <g font-family="Outfit, sans-serif" font-size="14" fill="#ffffff">
+      <text x="46" y="200">Algoritmos</text><text x="46" y="222" fill="#d0d8ff">Obrigatória</text>
+      <text x="286" y="200">Banco de</text><text x="286" y="222">Dados</text>
+      <text x="166" y="284">Eng. de</text><text x="166" y="306">Software</text>
+      <text x="406" y="284">Redes</text><text x="406" y="306" fill="#c6f0d8">Optativa</text>
+      <text x="46" y="368" fill="#f1d39b">+ optativa</text>
+    </g>
+  </g>
+  <g transform="translate(150 780)" font-family="Outfit, sans-serif">
+    <rect x="0" y="0" width="282" height="120" rx="14" fill="#232836" stroke="#3a4152"/>
+    <text x="28" y="48" font-size="15" fill="#a3acbf">Obrigatórias</text>
+    <text x="28" y="94" font-size="38" fill="#ffffff">3 / 4</text>
+    <rect x="318" y="0" width="282" height="120" rx="14" fill="#232836" stroke="#3a4152"/>
+    <text x="346" y="48" font-size="15" fill="#a3acbf">Optativas</text>
+    <text x="346" y="94" font-size="38" fill="#ffffff">1 / 2</text>
+  </g>
+</svg>

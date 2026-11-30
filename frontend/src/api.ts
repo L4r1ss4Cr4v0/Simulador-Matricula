@@ -1,0 +1,155 @@
+export const API_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ??
+  "http://localhost:8080/api";
+
+export type Perfil = "ALUNO" | "PROFESSOR" | "SECRETARIA";
+
+export interface Usuario {
+  id: string;
+  nome: string;
+  login: string;
+  email: string | null;
+  perfil: Perfil;
+}
+
+export interface Sessao {
+  token: string;
+  expiraEm: string;
+  usuario: Usuario;
+}
+
+const CHAVE = "matriculas.sessao";
+
+export function sessao(): Sessao | null {
+  try {
+    const salva = localStorage.getItem(CHAVE);
+    if (!salva) return null;
+    const s = JSON.parse(salva) as Sessao;
+    if (Date.parse(s.expiraEm) <= Date.now()) {
+      localStorage.removeItem(CHAVE);
+      return null;
+    }
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+export function usuarioLogado<T extends Usuario = Usuario>(): T | null {
+  return (sessao()?.usuario as T | undefined) ?? null;
+}
+
+export function salvarSessao(s: Sessao) {
+  localStorage.setItem(CHAVE, JSON.stringify(s));
+}
+
+export function sair() {
+  localStorage.removeItem(CHAVE);
+}
+
+export const AREA: Record<Perfil, string> = {
+  SECRETARIA: "/secretaria",
+  ALUNO: "/aluno",
+  PROFESSOR: "/professor",
+};
+
+export const NOME_PERFIL: Record<Perfil, string> = {
+  SECRETARIA: "Secretaria",
+  ALUNO: "Aluno",
+  PROFESSOR: "Professor",
+};
+
+const MENSAGEM_PADRAO: Record<number, string> = {
+  400: "Confira os dados informados e tente novamente.",
+  401: "Usuário ou senha inválidos.",
+  403: "Você não tem permissão para fazer isso.",
+  404: "Não encontramos o que você procurou.",
+  409: "Essa operação conflita com os dados atuais.",
+  429: "Muitas tentativas. Aguarde alguns minutos.",
+  503: "O serviço está temporariamente indisponível. Tente novamente em alguns instantes.",
+};
+const SEM_CONEXAO =
+  "Não foi possível falar com o servidor. Verifique sua internet e tente novamente.";
+const ERRO_SERVIDOR =
+  "Ocorreu um erro no servidor. Tente novamente em instantes.";
+
+const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function req<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
+  const token = sessao()?.token;
+  const leitura = !opcoes.method || opcoes.method === "GET";
+  const headers: Record<string, string> = {
+    ...(opcoes.body ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  let resp: Response | null = null;
+  for (let tentativa = 0; tentativa < (leitura ? 2 : 1); tentativa++) {
+    if (tentativa > 0) await esperar(800);
+    try {
+      resp = await fetch(API_URL + caminho, { ...opcoes, headers });
+    } catch {
+      resp = null;
+      continue;
+    }
+    if (resp.status !== 503) break;
+  }
+  if (!resp) throw new Error(SEM_CONEXAO);
+
+  if (resp.status === 401 && token) {
+    sair();
+    window.location.assign("/login");
+  }
+  if (!resp.ok) {
+    const erro = await resp.json().catch(() => null);
+    const doServidor =
+      typeof erro?.message === "string" ? erro.message.trim() : "";
+    if (resp.status < 500 && doServidor) throw new Error(doServidor);
+    throw new Error(
+      MENSAGEM_PADRAO[resp.status] ??
+        (resp.status >= 500 ? ERRO_SERVIDOR : MENSAGEM_PADRAO[400]!),
+    );
+  }
+  if (resp.status === 204 || resp.headers.get("Content-Length") === "0")
+    return undefined as T;
+  try {
+    return (await resp.json()) as T;
+  } catch {
+    throw new Error(ERRO_SERVIDOR);
+  }
+}
+
+const POST = (corpo?: unknown): RequestInit => ({
+  method: "POST",
+  body: corpo === undefined ? undefined : JSON.stringify(corpo),
+});
+const PUT = (corpo: unknown): RequestInit => ({
+  method: "PUT",
+  body: JSON.stringify(corpo),
+});
+const DELETE: RequestInit = { method: "DELETE" };
+
+export const api = {
+  login: (login: string, senha: string) =>
+    req<Sessao>("/auth/login", POST({ login, senha })),
+  eu: () => req<Usuario>("/auth/eu"),
+};
+
+export const http = { req, POST, PUT, DELETE };
+
+const moeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+export const brl = (v: number | string | null | undefined) =>
+  moeda.format(Number(v ?? 0));
+
+export const dataHora = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "—";
