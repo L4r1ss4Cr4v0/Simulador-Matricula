@@ -23,7 +23,10 @@ public class Cobranca {
     private int notificacoes;
 
     public void atualizar(List<ItemCobranca> itens, Instant quando) {
-        throw new UnsupportedOperationException("Não implementado");
+        this.itens = new ArrayList<>(itens);
+        this.valorTotal = itens.stream().map(ItemCobranca::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.notificadaEm = quando;
+        this.notificacoes++;
     }
 
     public String getId() { return id; }

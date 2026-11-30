@@ -76,6 +76,29 @@ export interface Curriculo {
   editavel: boolean;
 }
 
+export interface ItemCobranca {
+  disciplinaCodigo: string;
+  disciplinaNome: string;
+  creditos: number;
+  valor: number;
+}
+
+export interface Cobranca {
+  id: string;
+  alunoId: string;
+  semestre: string;
+  itens: ItemCobranca[];
+  valorTotal: number;
+  notificadaEm: string;
+  notificacoes: number;
+}
+
+export interface CobrancaAluno {
+  cobranca: Cobranca;
+  alunoNome: string;
+  alunoMatricula: string;
+}
+
 export interface Periodo {
   id: string;
   semestre: string;
@@ -272,6 +295,11 @@ export const api = {
   ) => req<Curriculo>(`/curriculos/${curriculoId}/turmas`, POST(t)),
   removerTurma: (curriculoId: string, turmaId: string) =>
     req<Curriculo>(`/curriculos/${curriculoId}/turmas/${turmaId}`, DELETE),
+  cobrancas: (semestre?: string) =>
+    req<CobrancaAluno[]>(
+      semestre ? `/cobrancas?semestre=${encodeURIComponent(semestre)}` : "/cobrancas",
+    ),
+  minhasCobrancas: () => req<Cobranca[]>("/cobrancas/minhas"),
   turmas: (semestre: string) =>
     req<Turma[]>(`/turmas?semestre=${encodeURIComponent(semestre)}`),
 };
