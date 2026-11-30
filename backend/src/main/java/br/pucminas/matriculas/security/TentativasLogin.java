@@ -29,7 +29,8 @@ public class TentativasLogin {
     public void verificar(String login) {
         Registro r = registros.get(chave(login));
         if (r != null && r.bloqueadoAte() != null && relogio.instant().isBefore(r.bloqueadoAte())) {
-            long minutos = Math.max(1, Duration.between(relogio.instant(), r.bloqueadoAte()).toMinutes() + 1);
+            long segundos = Duration.between(relogio.instant(), r.bloqueadoAte()).toSeconds();
+            long minutos = Math.max(1, (segundos + 59) / 60);
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Muitas tentativas erradas. Tente de novo em " + minutos + " min.");
         }

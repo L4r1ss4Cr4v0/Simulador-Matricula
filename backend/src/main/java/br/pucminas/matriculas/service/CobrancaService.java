@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,6 +35,7 @@ public class CobrancaService {
     private final MongoTemplate mongo;
     private final DisciplinaService disciplinas;
     private final Clock relogio;
+    private final Map<String, Object> travas = new ConcurrentHashMap<>();
 
     public CobrancaService(MongoTemplate mongo, DisciplinaService disciplinas, Clock relogio) {
         this.mongo = mongo;
@@ -42,6 +44,12 @@ public class CobrancaService {
     }
 
     public Cobranca notificar(String alunoId, String semestre) {
+        synchronized (travas.computeIfAbsent(alunoId + "|" + semestre, k -> new Object())) {
+            return recalcular(alunoId, semestre);
+        }
+    }
+
+    private Cobranca recalcular(String alunoId, String semestre) {
         List<Matricula> ativas = mongo.find(query(where("alunoId").is(alunoId).and("semestre").is(semestre)
                 .and("status").is(StatusMatricula.ATIVA)), Matricula.class);
         Map<String, Disciplina> porId = disciplinas.porIds(ativas.stream().map(Matricula::getDisciplinaId).toList());

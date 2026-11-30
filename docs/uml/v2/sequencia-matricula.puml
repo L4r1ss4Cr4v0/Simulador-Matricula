@@ -45,10 +45,11 @@ else vaga reservada
   alt outra requisição simultânea passou do limite
     S -> DB : remove a Matricula
     S -> T : liberarVaga(turmaId)
+    S -> CB : notificar(alunoId, semestre)
     S --> C : 409 "Outra matrícula sua foi registrada ao mesmo tempo."
   end
   S -> CB : notificar(alunoId, semestre)
-  CB -> DB : grava Cobranca com itens e valor total
+  CB -> DB : recalcula e grava a Cobranca\n(um recálculo por aluno e semestre de cada vez)
   S --> C : MatriculaView
   C --> FE : 201 Created
   FE --> Aluno : matrícula confirmada

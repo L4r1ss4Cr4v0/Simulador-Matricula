@@ -115,6 +115,7 @@ public class MatriculaService {
             }
         } catch (RuntimeException e) {
             turmas.liberarVaga(turma.getId());
+            if (m.getId() != null) cobrancas.notificar(alunoId, semestre);
             throw e;
         }
         cobrancas.notificar(alunoId, semestre);

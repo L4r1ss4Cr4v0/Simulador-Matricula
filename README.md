@@ -283,7 +283,8 @@ A versão 1 foi feita antes do código (modelo de análise e projeto estrutural)
 | Classes · camadas | `encerrarVencidos()` marcado como agendado (a cada 60 s) | O encerramento automático no fim do período é feito pelo agendador do Spring. |
 | Classes · camadas | `DadosIniciaisService` usa os services | Os dados de demonstração passam pelas mesmas regras de negócio. |
 | Classes · dto | Diagrama novo | Explicita as requisições e respostas; `TurmaView` ganhou `cursoNome` para diferenciar a mesma disciplina oferecida em cursos diferentes. |
-| Sequência | Nova verificação após gravar a matrícula | Duas requisições simultâneas do mesmo aluno poderiam passar do limite de 4 ou 2; a matrícula é desfeita e a vaga, liberada. |
+| Sequência | Nova verificação após gravar a matrícula | Duas requisições simultâneas do mesmo aluno poderiam passar do limite de 4 ou 2; a matrícula é desfeita, a vaga é liberada e a cobrança é recalculada. |
+| Sequência | A cobrança é recalculada uma vez por aluno e semestre de cada vez | Um teste de regressão mostrou que recálculos simultâneos podiam gravar uma cobrança desatualizada. |
 | Casos de uso, domínio e pacotes | Sem mudança de conteúdo | O código seguiu o modelo. |
 
 **Requisitos atendidos**
@@ -423,7 +424,7 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 ├── README.md                              # 📘 Documentação principal (análise, projeto, execução).
 ├── /docs
 │   ├── /uml/v1                            # 🧭 Diagramas iniciais (PlantUML + SVG).
-│   ├── /uml/v2                            # 🧭 Diagramas corrigidos, alinhados ao código.
+│   ├── /uml/v2                            # 🧭 Diagramas corrigidos, alinhados ao código (verificado por teste).
 │   └── /telas                             # 🖼️ Capturas de tela.
 │
 ├── /frontend                              # 📁 React + Vite + Tailwind
@@ -433,6 +434,7 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 │   └── /src
 │       ├── main.tsx, App.tsx              # 🚪 Entrada e rotas por perfil.
 │       ├── api.ts                         # 🔌 Tipos, chamadas REST com JWT e erros.
+│       ├── api.test.ts                    # 🧪 Testes do front-end (Vitest).
 │       ├── styles.css                     # 🎨 Tokens do design system.
 │       ├── /components                    # 🧱 Layout (header), AuthLayout, ui, Icon.
 │       └── /pages
@@ -445,16 +447,21 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
     ├── .env.example                       # 🧩 MongoDB, JWT, CORS e seed.
     ├── Dockerfile                         # 🐳 Imagem para o Render.
     ├── pom.xml                            # 🛠️ Dependências (Maven).
-    └── /src/main
-        ├── /java/br/pucminas/matriculas
-        │   ├── MatriculasApplication.java # 🚀 Classe principal (agendador ligado).
-        │   ├── /model                     # 🧬 Documentos do MongoDB.
-        │   ├── /dto                       # 📦 Requisições e respostas.
-        │   ├── /service                   # ⚙️ Regras de negócio (MongoTemplate).
-        │   ├── /controller                # 🎮 Endpoints REST e ErroController.
-        │   └── /security                  # 🔐 Spring Security, JWT, tentativas de login.
-        └── /resources
-            └── application.properties     # ⚙️ Conexão, JWT, CORS, fuso e seed.
+    ├── /src/main
+    │   ├── /java/br/pucminas/matriculas
+    │   │   ├── MatriculasApplication.java # 🚀 Classe principal (agendador ligado).
+    │   │   ├── /model                     # 🧬 Documentos do MongoDB.
+    │   │   ├── /dto                       # 📦 Requisições e respostas.
+    │   │   ├── /service                   # ⚙️ Regras de negócio (MongoTemplate).
+    │   │   ├── /controller                # 🎮 Endpoints REST e ErroController.
+    │   │   └── /security                  # 🔐 Spring Security, JWT, tentativas de login.
+    │   └── /resources
+    │       └── application.properties     # ⚙️ Conexão, JWT, CORS, fuso e seed.
+    └── /src/test/java/br/pucminas/matriculas
+        ├── IntegracaoBase.java            # 🧪 Sobe a API com MongoDB em memória e relógio controlável.
+        ├── /unitario                      # 🧪 Domínio e segurança, sem Spring.
+        ├── /integracao                    # 🧪 API completa por área.
+        └── /regressao                     # 🧪 Fluxo completo, bugs corrigidos e alinhamento UML/README.
 ```
 
 ---
@@ -542,13 +549,65 @@ curl -X POST 'http://localhost:8080/api/matriculas' \
 
 ## 🧪 Testes
 
-O repositório não traz testes automatizados. Para conferir o sistema manualmente com os dados de demonstração:
+São **135 testes automatizados**: 113 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 22 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
+
+### Como executar
+
+```bash
+cd backend
+mvn test                          # todos os testes do back-end
+mvn test -Dgroups=unitario        # só os unitários
+mvn test -Dgroups=integracao      # só os de integração
+mvn test -Dgroups=regressao       # só os de regressão
+
+cd ../frontend
+npm test                          # testes do front-end (Vitest)
+```
+
+### O que cada camada testa
+
+| Camada | Quantidade | Onde | O que cobre |
+| :--- | :---: | :--- | :--- |
+| **Unitário** | 56 | `backend/src/test/.../unitario` | Regras das classes do domínio sem banco e sem Spring (turma, período, matrícula, cobrança, curso, currículo), bloqueio de login, token JWT e validação de credenciais no `AuthService` (com Mockito). |
+| **Integração** | 39 | `backend/src/test/.../integracao` | A API de ponta a ponta: Spring Security (401, 403, CORS, bloqueio), funções da secretaria, matrícula do aluno, encerramento do período (manual e pelo agendador) e lista de alunos do professor, gravando no MongoDB. |
+| **Regressão** | 18 | `backend/src/test/.../regressao` | Um semestre completo seguindo UC01 a UC17; os defeitos já corrigidos (CORS, corrida pelas 60 vagas, cliques simultâneos, cancelamento duplo, nome do curso na turma, tempo de bloqueio, validade do token); consistência dos dados de demonstração; e o **alinhamento da documentação com o código**: diagramas UML v2 (atributos, métodos, enums, DTOs, classes de cada camada), requisitos e histórias do README e a tabela de rotas. |
+| **Front-end** | 22 | `frontend/src/api.test.ts` | Sessão e expiração, situação do período, token no cabeçalho, mensagens de erro da API, nova tentativa em 503, saída automática em 401 e formatação de moeda e data. |
+
+Depois de cada falha, os testes de regressão verificam **invariantes** do banco inteiro: inscritos da turma = matrículas ativas; turma lotada só com 60; turma ativa só com 3 ou mais; no máximo 4 obrigatórias e 2 optativas por aluno; nenhuma disciplina repetida; e a cobrança igual à soma das disciplinas ativas.
+
+### Rastreabilidade: requisitos e regras → testes
+
+| Requisito / regra | Testes |
+| :--- | :--- |
+| RF01, RN08, US01 · login e perfis | `AuthServiceTest`, `TokenServiceTest`, `TentativasLoginTest`, `SegurancaIntegracaoTest` |
+| RF02, RF03 · cursos e disciplinas | `MatriculaECobrancaTest$CursoECurriculo`, `SecretariaIntegracaoTest$CursosEDisciplinas` |
+| RF04 · alunos e professores | `AuthServiceTest$Credenciais`, `SecretariaIntegracaoTest$Pessoas` |
+| RF05, RN09 · currículo do semestre | `SecretariaIntegracaoTest$Curriculos` |
+| RF06, RN01 · período de matrícula | `PeriodoMatriculaTest`, `SecretariaIntegracaoTest$Periodos`, `MatriculaIntegracaoTest.periodoAgendado` |
+| RF07, RN02, RN03 · 4 obrigatórias + 2 optativas, curso do aluno | `MatriculaECobrancaTest$Tipo`, `MatriculaIntegracaoTest.limites` e `mesmaDisciplinaEOutroCurso`, `BugsCorrigidosRegressaoTest.corridaDoMesmoAluno` |
+| RF08 · cancelamento | `MatriculaECobrancaTest$Situacao`, `MatriculaIntegracaoTest.cancelar`, `BugsCorrigidosRegressaoTest.cancelamentoDuplo` |
+| RF09, RN04 · máximo de 60 | `TurmaTest`, `MatriculaIntegracaoTest.lotacao`, `BugsCorrigidosRegressaoTest.corridaPelasVagas` |
+| RF10, RN05 · mínimo de 3 no fim do período | `TurmaTest.consolidar`, `EncerramentoIntegracaoTest` |
+| RF11, RN06 · sistema de cobranças | `MatriculaECobrancaTest$CobrancaDoSemestre`, `MatriculaIntegracaoTest.cancelar`, `EncerramentoIntegracaoTest.encerrarManual`, invariantes |
+| RF12, RN07 · alunos por disciplina | `ProfessorIntegracaoTest` |
+| RN10 · exclusões protegidas | `SecretariaIntegracaoTest$Exclusoes` |
+| Diagramas e documentação | `AlinhamentoDocumentacaoRegressaoTest` |
+| Todos os casos de uso em sequência | `FluxoCompletoRegressaoTest` |
+
+### Defeitos encontrados pelos testes
+
+| Defeito | Teste que encontrou | Correção |
+| :--- | :--- | :--- |
+| A mensagem de bloqueio dizia "6 min" para um bloqueio de 5 | `TentativasLoginTest` | `fix: show the right lockout time and token expiration` |
+| O `expiraEm` do login tinha frações de segundo que o token não tem | `TokenServiceTest` | mesmo commit |
+| Com matrículas simultâneas do mesmo aluno, a cobrança podia ficar com uma disciplina desfeita | `BugsCorrigidosRegressaoTest.corridaDoMesmoAluno` (invariantes) | `fix: keep billing consistent under concurrent enrollments` |
+
+### Teste manual com os dados de demonstração
 
 1. Entre como `ana.souza`: ela já tem 3 obrigatórias e 1 optativa em 2027/1. Tente uma 5ª obrigatória (recusada) e veja o valor em **Minhas matrículas**.
 2. Cancele uma matrícula e veja a vaga voltar para a turma e a cobrança mudar.
 3. Entre como `secretaria`, abra **Turmas** e depois **Períodos > Encerrar agora**: as turmas com menos de 3 alunos são canceladas e as matrículas delas passam a "Disciplina cancelada".
 4. Entre como `carlos.menezes` e veja os alunos de cada turma dele.
-5. Pela API, tente acessar uma rota de outro perfil (resposta 403) ou sem token (resposta 401).
 
 ---
 
@@ -561,6 +620,7 @@ O repositório não traz testes automatizados. Para conferir o sistema manualmen
 * 📖 **Segurança:** [**Spring Security** · OAuth2 Resource Server JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html)
 * 📖 **Banco de dados:** [**Spring Data MongoDB**](https://docs.spring.io/spring-data/mongodb/reference/) e [**MongoDB Atlas**](https://www.mongodb.com/docs/atlas/)
 * 📖 **Diagramas:** [**PlantUML**](https://plantuml.com/)
+* 📖 **Testes:** [**JUnit 5**](https://junit.org/junit5/docs/current/user-guide/), [**Spring Boot Testing**](https://docs.spring.io/spring-boot/reference/testing/index.html), [**Spring Security Test**](https://docs.spring.io/spring-security/reference/servlet/test/index.html), [**mongo-java-server**](https://github.com/bwaldvogel/mongo-java-server) e [**Vitest**](https://vitest.dev/)
 * 📖 **Guia de estilo:** [**Conventional Commits**](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ---
