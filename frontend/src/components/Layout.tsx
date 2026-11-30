@@ -38,6 +38,7 @@ export const MENU: Record<Perfil, [string, string][]> = {
     ["/secretaria/pessoas", "Pessoas"],
     ["/secretaria/curriculos", "Currículos"],
     ["/secretaria/periodos", "Períodos"],
+    ["/secretaria/turmas", "Turmas"],
     ["/secretaria/cobrancas", "Cobranças"],
   ],
   ALUNO: [

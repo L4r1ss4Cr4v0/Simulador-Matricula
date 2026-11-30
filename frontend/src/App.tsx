@@ -8,6 +8,7 @@ import { Pessoas } from "./pages/secretaria/Pessoas";
 import { Periodos } from "./pages/secretaria/Periodos";
 import { Curriculos } from "./pages/secretaria/Curriculos";
 import { Cobrancas } from "./pages/secretaria/Cobrancas";
+import { Turmas } from "./pages/secretaria/Turmas";
 import { Matricula } from "./pages/aluno/Matricula";
 import { MinhasMatriculas } from "./pages/aluno/MinhasMatriculas";
 
@@ -58,6 +59,14 @@ export function App() {
         element={
           <Layout perfil="SECRETARIA">
             <Curriculos />
+          </Layout>
+        }
+      />
+      <Route
+        path="/secretaria/turmas"
+        element={
+          <Layout perfil="SECRETARIA">
+            <Turmas />
           </Layout>
         }
       />
