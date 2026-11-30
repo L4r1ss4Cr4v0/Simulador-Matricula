@@ -43,6 +43,31 @@ export interface Curso {
   disciplinaIds: string[];
 }
 
+export interface Periodo {
+  id: string;
+  semestre: string;
+  inicio: string;
+  fim: string;
+  encerrado: boolean;
+  encerradoEm: string | null;
+}
+
+export type SituacaoPeriodo = "AGENDADO" | "ABERTO" | "AGUARDANDO" | "ENCERRADO";
+
+export function situacaoPeriodo(p: Periodo, agora = Date.now()): SituacaoPeriodo {
+  if (p.encerrado) return "ENCERRADO";
+  if (agora < Date.parse(p.inicio)) return "AGENDADO";
+  if (agora <= Date.parse(p.fim)) return "ABERTO";
+  return "AGUARDANDO";
+}
+
+export const SITUACAO_PERIODO: Record<SituacaoPeriodo, [string, string]> = {
+  AGENDADO: ["Agendado", "text-ink"],
+  ABERTO: ["Aberto", "text-ok"],
+  AGUARDANDO: ["Prazo encerrado", "text-warn"],
+  ENCERRADO: ["Encerrado", "text-muted"],
+};
+
 export interface Sessao {
   token: string;
   expiraEm: string;
@@ -192,6 +217,12 @@ export const api = {
   salvarProfessor: (id: string, p: DadosPessoa & { titulacao: string }) =>
     req<Professor>(`/professores/${id}`, PUT(p)),
   removerProfessor: (id: string) => req<void>(`/professores/${id}`, DELETE),
+
+  periodos: () => req<Periodo[]>("/periodos"),
+  periodoAtual: () =>
+    req<Periodo | undefined>("/periodos/atual").then((p) => p ?? null),
+  criarPeriodo: (p: { semestre: string; inicio: string; fim: string }) =>
+    req<Periodo>("/periodos", POST(p)),
 };
 
 const moeda = new Intl.NumberFormat("pt-BR", {

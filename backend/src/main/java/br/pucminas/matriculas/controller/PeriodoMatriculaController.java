@@ -38,7 +38,7 @@ public class PeriodoMatriculaController {
 
     @GetMapping("/atual")
     public ResponseEntity<PeriodoMatricula> atual() {
-        return ResponseEntity.of(service.aberto());
+        return service.aberto().map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping

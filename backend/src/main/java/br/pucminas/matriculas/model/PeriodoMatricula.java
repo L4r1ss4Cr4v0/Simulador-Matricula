@@ -19,15 +19,16 @@ public class PeriodoMatricula {
     private LocalDateTime encerradoEm;
 
     public boolean estaAberto(LocalDateTime agora) {
-        throw new UnsupportedOperationException("Não implementado");
+        return !encerrado && !agora.isBefore(inicio) && !agora.isAfter(fim);
     }
 
     public boolean venceu(LocalDateTime agora) {
-        throw new UnsupportedOperationException("Não implementado");
+        return !encerrado && agora.isAfter(fim);
     }
 
     public void encerrar(LocalDateTime agora) {
-        throw new UnsupportedOperationException("Não implementado");
+        this.encerrado = true;
+        this.encerradoEm = agora;
     }
 
     public String getId() { return id; }
