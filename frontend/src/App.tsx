@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AREA, usuarioLogado } from "./api";
 import { Layout } from "./components/Layout";
-import { Inicio } from "./pages/Inicio";
 import { Login } from "./pages/Login";
+import { Painel } from "./pages/secretaria/Painel";
 import { Cursos } from "./pages/secretaria/Cursos";
 import { Pessoas } from "./pages/secretaria/Pessoas";
 import { Periodos } from "./pages/secretaria/Periodos";
@@ -27,7 +27,7 @@ export function App() {
         path="/secretaria"
         element={
           <Layout perfil="SECRETARIA">
-            <Inicio />
+            <Painel />
           </Layout>
         }
       />
