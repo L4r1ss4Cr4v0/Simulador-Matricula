@@ -9,6 +9,7 @@ import {
 import { Icon } from "../../components/Icon";
 import {
   Button,
+  Confirmar,
   Empty,
   Field,
   Input,
@@ -35,6 +36,7 @@ export function Periodos() {
   const [periodos, setPeriodos] = useState<Periodo[] | null>(null);
   const [erro, setErro] = useState("");
   const [novo, setNovo] = useState(false);
+  const [encerrar, setEncerrar] = useState<Periodo | null>(null);
 
   const carregar = () =>
     api
@@ -83,12 +85,39 @@ export function Periodos() {
                       </span>
                     )}
                   </Td>
-                  <Td />
+                  <Td className="text-right">
+                    {!p.encerrado && situacaoPeriodo(p) !== "AGENDADO" && (
+                      <Button size="sm" variant="outline" onClick={() => setEncerrar(p)}>
+                        <Icon name="lock" size={14} />
+                        Encerrar agora
+                      </Button>
+                    )}
+                  </Td>
                 </tr>
               );
             })}
           </Tabela>
         ))}
+      {encerrar && (
+        <Confirmar
+          titulo={`Encerrar o período ${encerrar.semestre}`}
+          texto={
+            <div className="flex flex-col gap-3">
+              <p>Os alunos não poderão mais se matricular nem cancelar matrículas em {encerrar.semestre}.</p>
+              <p>
+                Turmas com pelo menos 3 alunos ficam <b>ativas</b>. As outras são <b>canceladas</b>, e o sistema de cobranças é
+                avisado sobre os alunos afetados.
+              </p>
+            </div>
+          }
+          acao="Encerrar período"
+          onFechar={() => setEncerrar(null)}
+          onConfirmar={async () => {
+            await api.encerrarPeriodo(encerrar.id);
+            await carregar();
+          }}
+        />
+      )}
       {novo && (
         <FormPeriodo
           onFechar={() => setNovo(false)}

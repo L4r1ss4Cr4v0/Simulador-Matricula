@@ -314,6 +314,7 @@ export const api = {
     req<Periodo | undefined>("/periodos/atual").then((p) => p ?? null),
   criarPeriodo: (p: { semestre: string; inicio: string; fim: string }) =>
     req<Periodo>("/periodos", POST(p)),
+  encerrarPeriodo: (id: string) => req<Periodo>(`/periodos/${id}/encerrar`, POST()),
 
   curriculos: (semestre?: string) =>
     req<Curriculo[]>(
