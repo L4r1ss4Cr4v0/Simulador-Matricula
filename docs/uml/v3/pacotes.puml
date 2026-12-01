@@ -1,0 +1,47 @@
+@startuml pacotes
+title Sistema de Matrículas - Diagrama de Pacotes / Arquitetura (v3)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam packageStyle folder
+skinparam package {
+  BorderColor #112040
+  BackgroundColor #FFFFFF
+}
+
+package "frontend (React + Vite)" as FE {
+  package pages {
+    package secretaria
+    package aluno
+    package professor
+    artifact "Login.tsx" as login
+  }
+  package components
+  artifact "api.ts" as apits
+}
+
+package "backend (Spring Boot)" as BE {
+  package controller
+  package dto
+  package service
+  package model
+  package security
+}
+
+database "MongoDB Atlas" as DB
+node "Sistema de Cobranças\n(simulado: coleção cobrancas)" as COB
+node "Serviço de e-mail\n(Brevo, API HTTPS)" as MAIL
+
+pages ..> components
+pages ..> apits
+apits ..> controller : HTTP/JSON\nAuthorization: Bearer JWT
+
+security ..> controller : filtra e autoriza\ncada requisição
+controller ..> service
+controller ..> dto
+service ..> dto
+service ..> model
+security ..> model
+service ..> DB : Spring Data MongoDB\n(MongoTemplate)
+service ..> COB : notifica
+service ..> MAIL : envia código\nde recuperação
+@enduml

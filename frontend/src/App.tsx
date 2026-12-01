@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AREA, usuarioLogado } from "./api";
 import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
+import { RecuperarSenha } from "./pages/RecuperarSenha";
 import { Painel } from "./pages/secretaria/Painel";
 import { Cursos } from "./pages/secretaria/Cursos";
 import { Pessoas } from "./pages/secretaria/Pessoas";
@@ -23,6 +24,7 @@ export function App() {
     <Routes>
       <Route path="/" element={<Raiz />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/recuperar-senha" element={<RecuperarSenha />} />
       <Route
         path="/secretaria"
         element={

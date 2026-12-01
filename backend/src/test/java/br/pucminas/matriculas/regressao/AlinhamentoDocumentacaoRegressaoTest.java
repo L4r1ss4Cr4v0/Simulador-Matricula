@@ -34,7 +34,7 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("regressao")
-@DisplayName("Regressão · diagramas UML v2 e README alinhados ao código")
+@DisplayName("Regressão · diagramas UML v3 e README alinhados ao código")
 class AlinhamentoDocumentacaoRegressaoTest {
 
     private static final String PACOTE = "br.pucminas.matriculas.";
@@ -48,7 +48,7 @@ class AlinhamentoDocumentacaoRegressaoTest {
     @BeforeAll
     static void localizar() {
         Path raiz = Files.exists(Path.of("docs")) ? Path.of(".") : Path.of("..");
-        docs = raiz.resolve("docs/uml/v2");
+        docs = raiz.resolve("docs/uml/v3");
         readme = raiz.resolve("README.md");
         Assumptions.assumeTrue(Files.isDirectory(docs) && Files.exists(readme),
                 "Documentação não encontrada a partir de " + Path.of("").toAbsolutePath());
@@ -171,9 +171,9 @@ class AlinhamentoDocumentacaoRegressaoTest {
     void readmeNumerado(String prefixo) throws Exception {
         String texto = Files.readString(readme);
         int quantos = switch (prefixo) {
-            case "RF" -> 12;
-            case "RN" -> 10;
-            default -> 15;
+            case "RF" -> 13;
+            case "RN" -> 11;
+            default -> 16;
         };
         IntStream.rangeClosed(1, quantos).mapToObj(i -> String.format("%s%02d", prefixo, i))
                 .forEach(codigo -> assertThat(texto).as("README cita %s", codigo).contains(codigo));
@@ -181,10 +181,10 @@ class AlinhamentoDocumentacaoRegressaoTest {
     }
 
     @Test
-    @DisplayName("o diagrama de casos de uso tem UC01 a UC17 e os atores do enunciado")
+    @DisplayName("o diagrama de casos de uso tem UC01 a UC18 e os atores do enunciado")
     void casosDeUso() throws Exception {
         String puml = ler(docs.resolve("casos-de-uso.puml"));
-        IntStream.rangeClosed(1, 17).forEach(i -> assertThat(puml).contains(String.format("UC%02d ", i)));
+        IntStream.rangeClosed(1, 18).forEach(i -> assertThat(puml).contains(String.format("UC%02d ", i)));
         assertThat(puml).contains("actor \"Aluno\"", "actor \"Professor\"", "actor \"Secretaria\"", "Sistema de\\nCobranças");
     }
 

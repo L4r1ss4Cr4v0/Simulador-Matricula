@@ -134,6 +134,19 @@ describe("chamadas à API", () => {
     expect((opcoes?.headers as Record<string, string>).Authorization).toBeUndefined();
   });
 
+  it("pede o código e redefine a senha nas rotas públicas", async () => {
+    fetchFalso.mockImplementation(async () => resposta(200, { message: "ok" }));
+    await api.esqueciSenha("ana.souza@utm.edu.br");
+    await api.redefinirSenha("ana.souza", "123456", "novaSenha1");
+    const [[url1, op1], [url2, op2]] = fetchFalso.mock.calls as [string, RequestInit][];
+    expect(String(url1)).toMatch(/\/auth\/senha\/esqueci$/);
+    expect(JSON.parse(String(op1.body))).toEqual({ identificacao: "ana.souza@utm.edu.br" });
+    expect(String(url2)).toMatch(/\/auth\/senha\/redefinir$/);
+    expect(op2.method).toBe("POST");
+    expect(JSON.parse(String(op2.body))).toEqual({ identificacao: "ana.souza", codigo: "123456", novaSenha: "novaSenha1" });
+    expect((op2.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+
   it("mostra a mensagem de regra de negócio que vem da API", async () => {
     salvarSessao(sessaoValida());
     fetchFalso.mockResolvedValue(

@@ -1,0 +1,47 @@
+@startuml sequencia-recuperacao-senha
+title Sistema de Matrículas - Diagrama de Sequência: recuperar senha por e-mail (v3)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+autonumber
+
+actor Usuário as U
+participant "Front-end\n(React)" as FE
+participant AuthController as C
+participant RecuperacaoSenhaService as R
+participant AuthService as A
+participant EmailService as E
+participant "Serviço de e-mail\n(Brevo)" as B
+database MongoDB as DB
+
+== Pedir o código ==
+U -> FE : informa usuário ou e-mail
+FE -> C : POST /api/auth/senha/esqueci {identificacao}
+C -> R : solicitar(identificacao)
+R -> DB : busca o usuário por login ou e-mail
+alt conta existe, tem e-mail e passou 1 minuto do último pedido
+  R -> DB : apaga códigos anteriores e grava o hash do novo\n(vale 15 min, 5 tentativas)
+  R -> E : enviar(e-mail, nome, assunto, código)
+  E -> B : POST /v3/smtp/email (HTTPS)
+end
+R --> C : mensagem genérica
+C --> FE : 202 (mesma resposta em todos os casos)
+
+== Redefinir a senha ==
+U -> FE : código + nova senha
+FE -> C : POST /api/auth/senha/redefinir
+C -> R : redefinir(identificacao, codigo, novaSenha)
+R -> DB : último código do usuário
+alt código expirado, usado ou com 5 erros
+  R --> C : 400 "Código inválido ou expirado."
+else código não confere
+  R -> DB : $inc tentativas
+  R --> C : 400
+else código confere
+  R -> A : definirCredenciais(usuario, login, novaSenha)
+  note right : valida a força da senha\ne grava só o hash BCrypt
+  R -> DB : marca o código como usado (findAndModify)
+  R -> DB : salva o usuário
+  R --> C : "Senha redefinida."
+  C --> FE : 200
+end
+@enduml

@@ -293,6 +293,10 @@ export const api = {
   login: (login: string, senha: string) =>
     req<Sessao>("/auth/login", POST({ login, senha })),
   eu: () => req<Usuario>("/auth/eu"),
+  esqueciSenha: (identificacao: string) =>
+    req<{ message: string }>("/auth/senha/esqueci", POST({ identificacao })),
+  redefinirSenha: (identificacao: string, codigo: string, novaSenha: string) =>
+    req<{ message: string }>("/auth/senha/redefinir", POST({ identificacao, codigo, novaSenha })),
 
   disciplinas: () => req<Disciplina[]>("/disciplinas"),
   criarDisciplina: (d: Omit<Disciplina, "id">) =>

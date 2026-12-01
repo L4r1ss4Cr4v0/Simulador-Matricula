@@ -1,0 +1,150 @@
+@startuml classes-dto
+title Sistema de Matrículas - Diagrama de Classes: pacote dto (v3)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #112040
+  HeaderBackgroundColor #F3F4F7
+}
+hide empty members
+left to right direction
+
+package "dto (requisições)" {
+  class LoginRequest <<record>> {
+    login : String
+    senha : String
+  }
+  class EsqueciSenhaRequest <<record>> {
+    identificacao : String
+  }
+  class RedefinirSenhaRequest <<record>> {
+    identificacao : String
+    codigo : String
+    novaSenha : String
+  }
+  class CursoRequest <<record>> {
+    nome : String
+    creditos : int
+    disciplinaIds : List<String>
+  }
+  class DisciplinaRequest <<record>> {
+    codigo : String
+    nome : String
+    creditos : int
+    valor : BigDecimal
+  }
+  class AlunoRequest <<record>> {
+    nome : String
+    email : String
+    login : String
+    senha : String
+    matricula : String
+    cursoId : String
+  }
+  class ProfessorRequest <<record>> {
+    nome : String
+    email : String
+    login : String
+    senha : String
+    titulacao : String
+  }
+  class CurriculoRequest <<record>> {
+    semestre : String
+    cursoId : String
+    turmas : List<TurmaRequest>
+  }
+  class TurmaRequest <<record>> {
+    disciplinaId : String
+    professorId : String
+  }
+  class PeriodoRequest <<record>> {
+    semestre : String
+    inicio : LocalDateTime
+    fim : LocalDateTime
+  }
+  class MatriculaRequest <<record>> {
+    turmaId : String
+    tipo : TipoMatricula
+  }
+}
+
+package "dto (respostas)" {
+  class SessaoResponse <<record>> {
+    token : String
+    expiraEm : Instant
+    usuario : Usuario
+  }
+  class TurmaView <<record>> {
+    id : String
+    semestre : String
+    cursoNome : String
+    disciplina : Disciplina
+    professorId : String
+    professorNome : String
+    inscritos : int
+    vagas : int
+    status : StatusTurma
+  }
+  class CurriculoView <<record>> {
+    id : String
+    semestre : String
+    cursoId : String
+    cursoNome : String
+    turmas : List<TurmaView>
+    geradoEm : Instant
+    editavel : boolean
+  }
+  class MatriculaView <<record>> {
+    id : String
+    semestre : String
+    tipo : TipoMatricula
+    status : StatusMatricula
+    criadaEm : Instant
+    canceladaEm : Instant
+    turma : TurmaView
+  }
+  class OfertaView <<record>> {
+    periodo : PeriodoMatricula
+    cursoNome : String
+    turmas : List<TurmaView>
+    matriculas : List<MatriculaView>
+    obrigatorias : int
+    optativas : int
+    limiteObrigatorias : int
+    limiteOptativas : int
+  }
+  class AlunoResumo <<record>> {
+    id : String
+    nome : String
+    matricula : String
+    email : String
+    tipo : TipoMatricula
+  }
+  class TurmaAlunosView <<record>> {
+    turma : TurmaView
+    alunos : List<AlunoResumo>
+  }
+  class CobrancaView <<record>> {
+    cobranca : Cobranca
+    alunoNome : String
+    alunoMatricula : String
+  }
+  class Mensagem <<record>> {
+    message : String
+  }
+  class Erro <<record>> {
+    status : int
+    message : String
+  }
+}
+
+CurriculoRequest *-- TurmaRequest
+CurriculoView *-- TurmaView
+MatriculaView *-- TurmaView
+OfertaView *-- TurmaView
+OfertaView *-- MatriculaView
+TurmaAlunosView *-- TurmaView
+TurmaAlunosView *-- AlunoResumo
+@enduml

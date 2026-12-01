@@ -58,6 +58,12 @@ public abstract class IntegracaoBase {
         public RelogioDeTeste relogioDeTeste() {
             return new RelogioDeTeste(HOJE);
         }
+
+        @Bean
+        @Primary
+        public EmailFalso emailFalso() {
+            return new EmailFalso();
+        }
     }
 
     @DynamicPropertySource
@@ -79,6 +85,8 @@ public abstract class IntegracaoBase {
     protected AuthService auth;
     @Autowired
     protected PasswordEncoder encoder;
+    @Autowired
+    protected EmailFalso emails;
 
     protected MockMvc mvc;
     protected String secretaria;
@@ -88,6 +96,7 @@ public abstract class IntegracaoBase {
     void prepararBase() throws Exception {
         for (String colecao : mongo.getCollectionNames()) mongo.getCollection(colecao).deleteMany(new Document());
         relogio.definir(HOJE);
+        emails.limpar();
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         if (hashSenha == null) hashSenha = encoder.encode(SENHA);
 

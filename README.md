@@ -55,7 +55,7 @@
 
 ## 🔗 Links Úteis
 * 🗂️ **Repositório:** [github.com/L4r1ss4Cr4v0/Simulador-Matricula](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
-* 🧭 **Modelagem UML:** [`docs/uml`](docs/uml). A pasta `v1` guarda os diagramas do início do projeto e a `v2` a versão corrigida, alinhada ao código final. Os arquivos `.puml` são a fonte (PlantUML) e os `.svg`, as imagens.
+* 🧭 **Modelagem UML:** [`docs/uml`](docs/uml). A pasta `v1` guarda os diagramas do início do projeto, a `v2` a versão corrigida após a implementação e a `v3` a versão atual, com a recuperação de senha. Os arquivos `.puml` são a fonte (PlantUML) e os `.svg`, as imagens.
 * 🖼️ **Telas:** [`docs/telas`](docs/telas)
 
 ---
@@ -81,6 +81,7 @@
 ## ✨ Funcionalidades Principais
 
 - 🔐 **Login para todos os perfis (Spring Security):** token JWT assinado, senhas com BCrypt, acesso por perfil (`ALUNO`, `PROFESSOR`, `SECRETARIA`) e bloqueio de 5 minutos após 5 tentativas erradas.
+- 🔑 **Esqueci minha senha:** a pessoa informa o usuário ou o e-mail e recebe um código de 6 números no e-mail cadastrado; com ele define uma nova senha (código válido por 15 minutos, de uso único).
 - 📚 **Cursos e disciplinas:** nome, créditos e disciplinas de cada curso; código, nome, créditos e valor de cada disciplina.
 - 👥 **Alunos e professores:** cadastro com usuário e senha (mínimo de 8 caracteres, com letras e números).
 - 🗓️ **Currículo do semestre:** por curso, as disciplinas oferecidas e o professor de cada uma; turmas podem ser incluídas ou retiradas até o encerramento.
@@ -139,6 +140,7 @@
 | RF10 | No fim do período, a disciplina com pelo menos 3 alunos fica ativa; as demais são canceladas. |
 | RF11 | Depois que o aluno se inscreve, o sistema de cobranças é notificado das disciplinas do semestre. |
 | RF12 | O professor consulta os alunos matriculados em cada disciplina que leciona. |
+| RF13 | Quem esqueceu a senha recebe um código no e-mail cadastrado e, com ele, define uma nova senha. *(Acréscimo ao enunciado, que não trata de recuperação de senha.)* |
 
 ### Regras de negócio
 
@@ -154,15 +156,16 @@
 | RN08 | Senhas são guardadas com hash BCrypt; cada perfil só acessa as próprias funções. |
 | RN09 | Há um período de matrícula por semestre e um currículo por curso e semestre. |
 | RN10 | Não se exclui disciplina que está em algum currículo, curso com alunos, nem professor com turmas. |
+| RN11 | O código de recuperação tem 6 números, vale por 15 minutos, serve uma única vez e deixa de valer após 5 tentativas erradas; pedir outro só depois de 60 s e invalida o anterior. A resposta ao pedido é a mesma exista ou não a conta, e o código é guardado com hash. |
 
 > [!NOTE]
 > **Interpretação adotada.** O enunciado chama as 4 disciplinas de 1ª opção de "obrigatórias" e as 2 alternativas de "optativas". No sistema, o aluno escolhe o tipo ao se matricular. As duas são inscrições reais: ocupam vaga na turma e entram na cobrança.
 
 ### Diagrama de Casos de Uso
 
-![Diagrama de casos de uso](docs/uml/v2/casos-de-uso.svg)
+![Diagrama de casos de uso](docs/uml/v3/casos-de-uso.svg)
 
-Fonte PlantUML: [`docs/uml/v2/casos-de-uso.puml`](docs/uml/v2/casos-de-uso.puml)
+Fonte PlantUML: [`docs/uml/v3/casos-de-uso.puml`](docs/uml/v3/casos-de-uso.puml)
 
 ### Histórias de Usuário
 
@@ -237,6 +240,13 @@ Fonte PlantUML: [`docs/uml/v2/casos-de-uso.puml`](docs/uml/v2/casos-de-uso.puml)
 **Como** professor, **quero** ver a lista de alunos matriculados em cada disciplina que leciono **para** me preparar para as aulas.
 - [ ] Vejo apenas as minhas turmas, com nome, RA e e-mail dos alunos.
 
+#### US16 · Recuperar a senha por e-mail
+**Como** usuário que esqueceu a senha, **quero** receber um código no meu e-mail **para** definir uma nova senha sem depender da secretaria.
+- [ ] Informo meu usuário ou e-mail e recebo um código de 6 números, válido por 15 minutos.
+- [ ] Com o código certo defino uma nova senha (mínimo de 8 caracteres, com letras e números) e a antiga deixa de funcionar.
+- [ ] O código serve uma vez só e para de valer após 5 tentativas erradas; posso pedir outro depois de 60 segundos.
+- [ ] A tela não revela se o usuário ou e-mail existe.
+
 ---
 
 ## 🏗 Projeto Estrutural e Arquitetura
@@ -253,23 +263,40 @@ O front-end é uma SPA: `pages` (telas por perfil), `components` (layout com hea
 
 ### Diagrama de Pacotes
 
-![Diagrama de pacotes](docs/uml/v2/pacotes.svg)
+![Diagrama de pacotes](docs/uml/v3/pacotes.svg)
 
 ### Diagrama de Classes: domínio (`model`)
 
-![Diagrama de classes do domínio](docs/uml/v2/classes-dominio.svg)
+![Diagrama de classes do domínio](docs/uml/v3/classes-dominio.svg)
 
 ### Diagrama de Classes: controllers, services e segurança
 
-![Diagrama de classes das camadas](docs/uml/v2/classes-camadas.svg)
+![Diagrama de classes das camadas](docs/uml/v3/classes-camadas.svg)
 
 ### Diagrama de Classes: `dto`
 
-![Diagrama de classes dos DTOs](docs/uml/v2/classes-dto.svg)
+![Diagrama de classes dos DTOs](docs/uml/v3/classes-dto.svg)
 
 ### Diagrama de Sequência: matricular-se
 
-![Diagrama de sequência da matrícula](docs/uml/v2/sequencia-matricula.svg)
+![Diagrama de sequência da matrícula](docs/uml/v3/sequencia-matricula.svg)
+
+### Diagrama de Sequência: recuperar a senha por e-mail
+
+![Diagrama de sequência da recuperação de senha](docs/uml/v3/sequencia-recuperacao-senha.svg)
+
+### Nova funcionalidade nos diagramas (v2 → v3)
+
+A recuperação de senha foi acrescentada depois da v2, então os diagramas ganharam uma versão 3:
+
+| Diagrama | O que mudou na v3 |
+| :--- | :--- |
+| Casos de uso | UC18 · Recuperar senha por e-mail, com o ator externo **Serviço de E-mail**. |
+| Classes · domínio | Classe `RecuperacaoSenha` (hash do código, validade, tentativas, uso) ligada a `Usuario`. |
+| Classes · camadas | `AuthController` ganhou `esqueciSenha` e `redefinirSenha`; novos `RecuperacaoSenhaService` e `EmailService`. |
+| Classes · dto | `EsqueciSenhaRequest`, `RedefinirSenhaRequest` e `Mensagem`. |
+| Pacotes | Nó externo do serviço de e-mail (Brevo, API HTTPS). |
+| Sequência | Diagrama novo da recuperação de senha. |
 
 ### Correção dos diagramas (v1 → v2)
 
@@ -332,6 +359,12 @@ O `application.properties` lê o arquivo `backend/.env` automaticamente.
 | `APP_SEED` | Cria dados de demonstração se o banco estiver vazio. | `true` |
 | `APP_SEED_SENHA` | Senha dos usuários de demonstração. | `senha123` |
 | `PORT` | Porta da API (opcional). | `8080` |
+| `BREVO_API_KEY` | Chave da API do [Brevo](https://www.brevo.com), usada para enviar o código de recuperação de senha. | `xkeysib-...` |
+| `EMAIL_REMETENTE` | E-mail remetente, verificado no Brevo. | `seu-email@gmail.com` |
+| `EMAIL_LOG_CODIGO` | Só em desenvolvimento: se o e-mail não puder ser enviado, o código aparece no log da API. Deixe `false` em produção. | `true` |
+
+> [!NOTE]
+> **E-mail da recuperação de senha.** O envio usa a API HTTPS do Brevo (plano gratuito com 300 e-mails por dia), e não SMTP, porque o plano gratuito do Render bloqueia as portas SMTP. Para configurar: crie uma conta no Brevo, cadastre e verifique o remetente em *Senders, Domains & Dedicated IPs*, gere a chave em *SMTP & API → API Keys* e preencha `BREVO_API_KEY` e `EMAIL_REMETENTE`. Os e-mails `@utm.edu.br` dos dados de demonstração são fictícios: para testar de verdade, cadastre um e-mail seu em algum usuário. Sem o Brevo configurado e com `EMAIL_LOG_CODIGO=true`, o código aparece no terminal da API.
 
 #### 2 Front-end (React, Vite)
 
@@ -403,7 +436,7 @@ npm run dev
 
 ## 🚀 Deploy
 
-1. **API no Render:** crie um *Web Service* do tipo **Docker** com *Root Directory* `backend` (o `Dockerfile` compila com Maven e roda com o JRE 25). Configure `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`, `CORS_ORIGINS` (com a URL da Vercel) e `APP_SEED`.
+1. **API no Render:** crie um *Web Service* do tipo **Docker** com *Root Directory* `backend` (o `Dockerfile` compila com Maven e roda com o JRE 25). Configure `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`, `CORS_ORIGINS` (com a URL da Vercel), `APP_SEED`, `BREVO_API_KEY` e `EMAIL_REMETENTE`.
 2. **Front-end na Vercel:** importe o repositório com *Root Directory* `frontend`, framework **Vite** e a variável `VITE_API_URL` apontando para `https://<sua-api>.onrender.com/api`. O `vercel.json` faz as rotas do React (como `/login`) funcionarem ao recarregar a página.
 3. **Atlas:** libere `0.0.0.0/0` em **Network Access**, porque o Render não tem IP fixo no plano gratuito.
 
@@ -424,7 +457,8 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 ├── README.md                              # 📘 Documentação principal (análise, projeto, execução).
 ├── /docs
 │   ├── /uml/v1                            # 🧭 Diagramas iniciais (PlantUML + SVG).
-│   ├── /uml/v2                            # 🧭 Diagramas corrigidos, alinhados ao código (verificado por teste).
+│   ├── /uml/v2                            # 🧭 Diagramas corrigidos após a implementação.
+│   ├── /uml/v3                            # 🧭 Versão atual, com a recuperação de senha (verificada por teste).
 │   └── /telas                             # 🖼️ Capturas de tela.
 │
 ├── /frontend                              # 📁 React + Vite + Tailwind
@@ -438,7 +472,7 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 │       ├── styles.css                     # 🎨 Tokens do design system.
 │       ├── /components                    # 🧱 Layout (header), AuthLayout, ui, Icon.
 │       └── /pages
-│           ├── Login.tsx
+│           ├── Login.tsx, RecuperarSenha.tsx
 │           ├── /secretaria                # 🏛️ Painel, Cursos, Pessoas, Currículos, Períodos, Turmas, Cobranças
 │           ├── /aluno                     # 🎓 Matrícula, MinhasMatriculas
 │           └── /professor                 # 👩‍🏫 MinhasTurmas
@@ -486,6 +520,8 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 | <img src="docs/telas/11-secretaria-cobrancas.png" alt="Cobranças" width="420px"> | <img src="docs/telas/12-aluno-matricula.png" alt="Matrícula do aluno" width="420px"> |
 | **Minhas matrículas** | **Turmas do professor** |
 | <img src="docs/telas/13-aluno-minhas-matriculas.png" alt="Minhas matrículas" width="420px"> | <img src="docs/telas/14-professor-turmas.png" alt="Turmas do professor" width="420px"> |
+| **Esqueci minha senha** | |
+| <img src="docs/telas/15-recuperar-senha.png" alt="Redefinir senha com o código do e-mail" width="420px"> | |
 
 ### 💻 Exemplo de Saída da API
 
@@ -533,6 +569,7 @@ curl -X POST 'http://localhost:8080/api/matriculas' \
 | Método | Rota | Perfil | Uso |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/login` | público | Login (devolve o token JWT) |
+| `POST` | `/api/auth/senha/esqueci`, `/api/auth/senha/redefinir` | público | Pede o código por e-mail e redefine a senha com ele |
 | `GET` | `/api/auth/eu` | todos | Usuário do token |
 | `GET` `POST` `PUT` `DELETE` | `/api/cursos`, `/api/disciplinas` | secretaria | Cursos e disciplinas |
 | `GET` `POST` `PUT` `DELETE` | `/api/alunos`, `/api/professores` | secretaria | Alunos e professores |
@@ -549,7 +586,7 @@ curl -X POST 'http://localhost:8080/api/matriculas' \
 
 ## 🧪 Testes
 
-São **135 testes automatizados**: 113 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 22 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
+São **153 testes automatizados**: 130 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 23 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
 
 ### Como executar
 
@@ -568,10 +605,10 @@ npm test                          # testes do front-end (Vitest)
 
 | Camada | Quantidade | Onde | O que cobre |
 | :--- | :---: | :--- | :--- |
-| **Unitário** | 56 | `backend/src/test/.../unitario` | Regras das classes do domínio sem banco e sem Spring (turma, período, matrícula, cobrança, curso, currículo), bloqueio de login, token JWT e validação de credenciais no `AuthService` (com Mockito). |
-| **Integração** | 39 | `backend/src/test/.../integracao` | A API de ponta a ponta: Spring Security (401, 403, CORS, bloqueio), funções da secretaria, matrícula do aluno, encerramento do período (manual e pelo agendador) e lista de alunos do professor, gravando no MongoDB. |
-| **Regressão** | 18 | `backend/src/test/.../regressao` | Um semestre completo seguindo UC01 a UC17; os defeitos já corrigidos (CORS, corrida pelas 60 vagas, cliques simultâneos, cancelamento duplo, nome do curso na turma, tempo de bloqueio, validade do token); consistência dos dados de demonstração; e o **alinhamento da documentação com o código**: diagramas UML v2 (atributos, métodos, enums, DTOs, classes de cada camada), requisitos e histórias do README e a tabela de rotas. |
-| **Front-end** | 22 | `frontend/src/api.test.ts` | Sessão e expiração, situação do período, token no cabeçalho, mensagens de erro da API, nova tentativa em 503, saída automática em 401 e formatação de moeda e data. |
+| **Unitário** | 62 | `backend/src/test/.../unitario` | Regras das classes do domínio sem banco e sem Spring (turma, período, matrícula, cobrança, curso, currículo), bloqueio de login, token JWT e validação de credenciais no `AuthService` (com Mockito) e regras do código de recuperação de senha. |
+| **Integração** | 50 | `backend/src/test/.../integracao` | A API de ponta a ponta: Spring Security (401, 403, CORS, bloqueio), funções da secretaria, matrícula do aluno, encerramento do período (manual e pelo agendador) lista de alunos do professor e recuperação de senha por e-mail (com um serviço de e-mail falso), gravando no MongoDB. |
+| **Regressão** | 18 | `backend/src/test/.../regressao` | Um semestre completo seguindo UC01 a UC17; os defeitos já corrigidos (CORS, corrida pelas 60 vagas, cliques simultâneos, cancelamento duplo, nome do curso na turma, tempo de bloqueio, validade do token); consistência dos dados de demonstração; e o **alinhamento da documentação com o código**: diagramas UML v3 (atributos, métodos, enums, DTOs, classes de cada camada), requisitos e histórias do README e a tabela de rotas. |
+| **Front-end** | 23 | `frontend/src/api.test.ts` | Sessão e expiração, situação do período, token no cabeçalho, mensagens de erro da API, nova tentativa em 503, saída automática em 401 e formatação de moeda e data e chamadas da recuperação de senha. |
 
 Depois de cada falha, os testes de regressão verificam **invariantes** do banco inteiro: inscritos da turma = matrículas ativas; turma lotada só com 60; turma ativa só com 3 ou mais; no máximo 4 obrigatórias e 2 optativas por aluno; nenhuma disciplina repetida; e a cobrança igual à soma das disciplinas ativas.
 
@@ -591,6 +628,7 @@ Depois de cada falha, os testes de regressão verificam **invariantes** do banco
 | RF11, RN06 · sistema de cobranças | `MatriculaECobrancaTest$CobrancaDoSemestre`, `MatriculaIntegracaoTest.cancelar`, `EncerramentoIntegracaoTest.encerrarManual`, invariantes |
 | RF12, RN07 · alunos por disciplina | `ProfessorIntegracaoTest` |
 | RN10 · exclusões protegidas | `SecretariaIntegracaoTest$Exclusoes` |
+| RF13, RN11, US16 · recuperação de senha | `RecuperacaoSenhaTest`, `RecuperacaoSenhaIntegracaoTest` |
 | Diagramas e documentação | `AlinhamentoDocumentacaoRegressaoTest` |
 | Todos os casos de uso em sequência | `FluxoCompletoRegressaoTest` |
 
