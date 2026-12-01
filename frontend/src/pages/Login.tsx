@@ -31,7 +31,7 @@ export function Login() {
   return (
     <AuthLayout
       titulo="Sua matrícula, do currículo à sala de aula."
-      subtitulo="Alunos, professores e secretaria entram com o usuário e a senha cadastrados pela universidade."
+      subtitulo="Alunos, professores e secretaria da Universidade Thales de Mileto entram com o usuário e a senha cadastrados pela UTM."
     >
       <form onSubmit={entrar} className="flex flex-col gap-5">
         <Field label="Usuário">
@@ -60,7 +60,7 @@ export function Login() {
           {enviando ? "Entrando…" : "Entrar"}
         </Button>
         <p className="text-sm text-muted">
-          Esqueceu a senha? Procure a secretaria da universidade.
+          Esqueceu a senha? Procure a secretaria acadêmica da UTM.
         </p>
       </form>
     </AuthLayout>

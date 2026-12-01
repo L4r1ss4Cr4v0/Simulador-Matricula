@@ -199,7 +199,7 @@ function Contador({ rotulo, usado, limite }: { rotulo: string; usado: number; li
         </p>
         <div className="flex gap-1" aria-hidden>
           {Array.from({ length: limite }, (_, i) => (
-            <span key={i} className={`h-2 w-5 rounded-full ${i < usado ? "bg-ink" : "bg-stage-2"}`} />
+            <span key={i} className={`h-2 w-5 rounded-full ${i < usado ? "bg-primary" : "bg-stage-2"}`} />
           ))}
         </div>
       </div>

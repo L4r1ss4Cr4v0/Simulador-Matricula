@@ -278,7 +278,7 @@ function FormPessoa({
           </Field>
         )}
         <Field label="E-mail" className="col-span-2">
-          <Input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input name="email" type="email" placeholder="nome.sobrenome@utm.edu.br" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Usuário de acesso">
           <Input name="login" required autoComplete="off" value={login} onChange={(e) => setLogin(e.target.value)} />

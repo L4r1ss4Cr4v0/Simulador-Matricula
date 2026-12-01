@@ -1,6 +1,6 @@
 ---
 
-# 🎓 Simulador de Matrículas 👨‍💻
+# 🎓 Simulador de Matrículas · Universidade Thales de Mileto (UTM) 👨‍💻
 
 > [!NOTE]
 > Sistema web de matrículas de uma universidade: a **secretaria** monta o currículo do semestre e abre o período de matrícula, os **alunos** se inscrevem nas disciplinas e os **professores** consultam quem está matriculado em cada turma.
@@ -9,12 +9,12 @@
   <tr>
     <td width="800px">
       <div align="justify">
-        O <b>Simulador de Matrículas</b> é o protótipo do <b>Laboratório 03 (Sistema de Matrículas)</b> da disciplina <i>Desenvolvimento e Integração de Aplicações Web</i> do curso de Engenharia de Software da PUC Minas. A secretaria mantém cursos, disciplinas, alunos e professores, gera o currículo de cada semestre e define o período de matrícula. Durante o período, o aluno escolhe até <b>4 disciplinas obrigatórias</b> (1ª opção) e <b>2 optativas</b>, em turmas de no máximo <b>60 alunos</b>. No fim do período, as disciplinas com pelo menos <b>3 alunos</b> ficam ativas e as demais são canceladas. Cada mudança na inscrição é enviada ao <b>sistema de cobranças</b>. Todos os usuários entram com usuário e senha, validados pelo <b>Spring Security</b>.
+        O <b>Simulador de Matrículas</b> da <b>Universidade Thales de Mileto (UTM)</b> é o protótipo do <b>Laboratório 03 (Sistema de Matrículas)</b> da disciplina <i>Desenvolvimento e Integração de Aplicações Web</i> do curso de Engenharia de Software da PUC Minas. A secretaria mantém cursos, disciplinas, alunos e professores, gera o currículo de cada semestre e define o período de matrícula. Durante o período, o aluno escolhe até <b>4 disciplinas obrigatórias</b> (1ª opção) e <b>2 optativas</b>, em turmas de no máximo <b>60 alunos</b>. No fim do período, as disciplinas com pelo menos <b>3 alunos</b> ficam ativas e as demais são canceladas. Cada mudança na inscrição é enviada ao <b>sistema de cobranças</b>. Todos os usuários entram com usuário e senha, validados pelo <b>Spring Security</b>.
       </div>
     </td>
     <td>
       <div>
-        <img src="frontend/public/favicon.svg" alt="Logo do Simulador de Matrículas" width="140px"/>
+        <img src="frontend/public/logo-utm.png" alt="Brasão da Universidade Thales de Mileto" width="160px"/>
       </div>
     </td>
   </tr>
@@ -24,12 +24,12 @@
 
 ## 🚧 Status do Projeto
 
-[![Versão](https://img.shields.io/badge/Versão-v1.0.0-112040)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
-[![GitHub last commit](https://img.shields.io/github/last-commit/L4r1ss4Cr4v0/Simulador-Matricula?color=112040)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula/commits)
-[![GitHub repo size](https://img.shields.io/github/repo-size/L4r1ss4Cr4v0/Simulador-Matricula?color=112040)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
-[![Licença](https://img.shields.io/badge/Licença-MIT-112040)](#-licença)
+[![Versão](https://img.shields.io/badge/Versão-v1.0.0-781d1c)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
+[![GitHub last commit](https://img.shields.io/github/last-commit/L4r1ss4Cr4v0/Simulador-Matricula?color=781d1c)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula/commits)
+[![GitHub repo size](https://img.shields.io/github/repo-size/L4r1ss4Cr4v0/Simulador-Matricula?color=781d1c)](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
+[![Licença](https://img.shields.io/badge/Licença-MIT-781d1c)](#-licença)
 
-![React](https://img.shields.io/badge/React-19.1-112040?style=for-the-badge&logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-6.3-112040?style=for-the-badge&logo=vite&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-112040?style=for-the-badge&logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-112040?style=for-the-badge&logo=tailwindcss&logoColor=white) ![Java](https://img.shields.io/badge/Java-25-112040?style=for-the-badge&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.0-112040?style=for-the-badge&logo=springboot&logoColor=white) ![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-112040?style=for-the-badge&logo=springsecurity&logoColor=white) ![Maven](https://img.shields.io/badge/Maven-3.9-112040?style=for-the-badge&logo=apachemaven&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-112040?style=for-the-badge&logo=mongodb&logoColor=white)
+![React](https://img.shields.io/badge/React-19.1-781d1c?style=for-the-badge&logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-6.3-781d1c?style=for-the-badge&logo=vite&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-781d1c?style=for-the-badge&logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-781d1c?style=for-the-badge&logo=tailwindcss&logoColor=white) ![Java](https://img.shields.io/badge/Java-25-781d1c?style=for-the-badge&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.0-781d1c?style=for-the-badge&logo=springboot&logoColor=white) ![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-781d1c?style=for-the-badge&logo=springsecurity&logoColor=white) ![Maven](https://img.shields.io/badge/Maven-3.9-781d1c?style=for-the-badge&logo=apachemaven&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-781d1c?style=for-the-badge&logo=mongodb&logoColor=white)
 
 ---
 
@@ -100,7 +100,7 @@
 
 * **Biblioteca:** React 19.1
 * **Linguagem:** TypeScript 5.8
-* **Estilização:** Tailwind CSS 4.1 (mesmos tokens de cor e fonte do Mobilis, em `styles.css`)
+* **Estilização:** Tailwind CSS 4.1, com a estrutura de componentes do Mobilis e a identidade da UTM em `styles.css`: vermelho `#781d1c` como cor principal e verde `#0f432d`, tirados do brasão.
 * **Rotas:** React Router 7
 * **Gerenciamento de Estado:** estado local dos componentes; a sessão (token JWT e usuário) fica no `localStorage`
 * **Build Tool:** Vite 6
@@ -430,7 +430,7 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 ├── /frontend                              # 📁 React + Vite + Tailwind
 │   ├── .env.example                       # 🧩 VITE_API_URL.
 │   ├── vercel.json                        # ☁️ Rotas da SPA na Vercel.
-│   ├── /public                            # 🖼️ Ícone e ilustração do login.
+│   ├── /public                            # 🖼️ Brasão da UTM (logo-utm) e favicons.
 │   └── /src
 │       ├── main.tsx, App.tsx              # 🚪 Entrada e rotas por perfil.
 │       ├── api.ts                         # 🔌 Tipos, chamadas REST com JWT e erros.
@@ -506,7 +506,7 @@ curl -X POST 'http://localhost:8080/api/auth/login' \
     "id": "6650f1c2a1b2c3d4e5f60789",
     "nome": "Ana Souza",
     "login": "ana.souza",
-    "email": "ana.souza@aluno.universidade.edu.br",
+    "email": "ana.souza@utm.edu.br",
     "perfil": "ALUNO",
     "matricula": "20260001",
     "cursoId": "6650f1c2a1b2c3d4e5f60701"

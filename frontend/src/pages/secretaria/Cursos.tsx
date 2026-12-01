@@ -266,12 +266,12 @@ function FormCurso({
               <label
                 key={d.id}
                 className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm transition ${
-                  escolhidas.includes(d.id) ? "border-ink bg-stage" : "border-line hover:border-ink"
+                  escolhidas.includes(d.id) ? "border-primary bg-primary-50" : "border-line hover:border-ink"
                 }`}
               >
                 <input
                   type="checkbox"
-                  className="mt-0.5 accent-[#112040]"
+                  className="mt-0.5 accent-[#781d1c]"
                   checked={escolhidas.includes(d.id)}
                   onChange={() => alternar(d.id)}
                 />

@@ -21,11 +21,16 @@ export function Logo({
     <Link
       to={to}
       className={`inline-flex shrink-0 items-center gap-2.5 ${claro ? "text-white" : "text-ink"} ${className}`}
-      aria-label="Simulador de Matrículas"
+      aria-label="Universidade Thales de Mileto, página inicial"
     >
-      <img src="/favicon.svg" alt="" className="h-8 w-8" />
-      <span className="text-[17px] leading-none font-semibold tracking-tight">
-        Matrículas
+      <img src="/logo-utm.webp" alt="" className="h-10 w-auto" />
+      <span className="flex flex-col leading-none">
+        <span className={`text-[17px] font-semibold tracking-tight ${claro ? "text-white" : "text-primary"}`}>
+          UTM
+        </span>
+        <span className={`mt-1 text-[11px] whitespace-nowrap ${claro ? "text-white/75" : "text-muted"} max-sm:hidden`}>
+          Universidade Thales de Mileto
+        </span>
       </span>
     </Link>
   );
@@ -63,7 +68,7 @@ export function Layout({
 
   return (
     <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <header className="sticky top-0 z-40 border-t-[3px] border-b border-t-primary border-b-line bg-white">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-4 px-4 sm:px-8 lg:gap-x-10">
           <Logo to={AREA[perfil]} className="h-16" />
           <nav
@@ -78,7 +83,7 @@ export function Layout({
                 className={({ isActive }) =>
                   `-mb-px flex items-center border-b-2 text-sm whitespace-nowrap transition ${
                     isActive
-                      ? "border-ink text-ink"
+                      ? "border-primary text-primary"
                       : "border-transparent text-muted hover:text-ink"
                   }`
                 }

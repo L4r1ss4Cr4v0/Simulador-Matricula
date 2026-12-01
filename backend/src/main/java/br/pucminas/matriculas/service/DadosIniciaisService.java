@@ -80,8 +80,8 @@ public class DadosIniciaisService implements CommandLineRunner {
         log.info("Banco vazio: criando dados de demonstração.");
 
         Secretaria secretaria = new Secretaria();
-        secretaria.setNome("Secretaria Acadêmica");
-        secretaria.setEmail("secretaria@universidade.edu.br");
+        secretaria.setNome("Secretaria Acadêmica da UTM");
+        secretaria.setEmail("secretaria@utm.edu.br");
         auth.definirCredenciais(secretaria, "secretaria", senha);
         mongo.insert(secretaria);
 
@@ -92,7 +92,7 @@ public class DadosIniciaisService implements CommandLineRunner {
                 new String[]{"rafael.torres", "Rafael Torres", "Doutor"},
                 new String[]{"beatriz.lima", "Beatriz Lima", "Mestre"},
                 new String[]{"marcos.andrade", "Marcos Andrade", "Doutor"})) {
-            prof.put(p[0], professores.criar(new ProfessorRequest(p[1], p[0] + "@universidade.edu.br", p[0], senha, p[2])).getId());
+            prof.put(p[0], professores.criar(new ProfessorRequest(p[1], p[0] + "@utm.edu.br", p[0], senha, p[2])).getId());
         }
 
         Map<String, String> disc = new LinkedHashMap<>();
@@ -128,7 +128,7 @@ public class DadosIniciaisService implements CommandLineRunner {
                 {"mariana.teixeira", "Mariana Teixeira", cc}};
         int ra = 1;
         for (String[] a : lista) {
-            aluno.put(a[0], alunos.criar(new AlunoRequest(a[1], a[0] + "@aluno.universidade.edu.br", a[0], senha,
+            aluno.put(a[0], alunos.criar(new AlunoRequest(a[1], a[0] + "@utm.edu.br", a[0], senha,
                     String.format("2026%04d", ra++), a[2])).getId());
         }
 

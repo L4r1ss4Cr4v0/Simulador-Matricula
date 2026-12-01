@@ -10,9 +10,9 @@ import { Icon, type IconName } from "./Icon";
 
 const VARIANTES = {
   primary: "bg-primary text-white hover:bg-primary-600",
-  dark: "bg-navy text-white hover:bg-primary-600",
+  dark: "bg-verde text-white hover:bg-verde-escuro",
   outline: "border border-line bg-white hover:border-ink",
-  success: "bg-primary text-white hover:bg-primary-600",
+  success: "bg-verde text-white hover:bg-verde-escuro",
   danger: "border border-line bg-white text-bad hover:border-bad",
   ghost: "text-ink underline-offset-4 hover:underline",
 };
@@ -60,7 +60,7 @@ export function IconButton({
 }
 
 const caixa =
-  "h-11 w-full rounded-md border border-line bg-white px-3.5 text-[15px] outline-none transition placeholder:text-[#a3a9b6] focus:border-ink";
+  "h-11 w-full rounded-md border border-line bg-white px-3.5 text-[15px] outline-none transition placeholder:text-[#a9a6a1] focus:border-primary";
 
 export function Field({
   label,
@@ -115,7 +115,7 @@ export function Notice({
   children: ReactNode;
 }) {
   const cor = {
-    info: "border-ink text-ink",
+    info: "border-verde text-verde",
     danger: "border-bad text-bad",
     success: "border-ok text-ok",
     warning: "border-warn text-warn",
@@ -300,7 +300,7 @@ export function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy/50 p-6"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-verde-escuro/60 p-6"
       onMouseDown={onClose}
     >
       <div
@@ -472,7 +472,7 @@ export function Ocupacao({ inscritos, maximo }: { inscritos: number; maximo: num
         aria-valuemax={maximo}
         aria-label="Ocupação da turma"
       >
-        <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-verde" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-[13px] whitespace-nowrap tabular-nums">
         {inscritos}/{maximo}

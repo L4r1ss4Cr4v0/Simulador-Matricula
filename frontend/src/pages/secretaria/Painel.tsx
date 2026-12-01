@@ -110,7 +110,7 @@ export function Painel() {
           {passos.map(([to, titulo, texto, feito], i) => (
             <li key={to}>
               <Link to={to} className="flex h-full flex-col gap-1.5 rounded-lg border border-line p-4 transition hover:border-ink">
-                <span className={`grid h-7 w-7 place-items-center rounded-full text-[13px] ${feito ? "bg-ink text-white" : "border border-line text-muted"}`}>
+                <span className={`grid h-7 w-7 place-items-center rounded-full text-[13px] ${feito ? "bg-verde text-white" : "border border-line text-muted"}`}>
                   {feito ? <Icon name="check" size={14} /> : i + 1}
                 </span>
                 <span className="mt-1 text-[15px] font-medium">{titulo}</span>
