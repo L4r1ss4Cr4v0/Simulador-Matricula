@@ -50,6 +50,8 @@ const PATHS: Record<string, string> = {
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   play: '<path d="m6 4 14 8-14 8z"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
 };
 
 export type IconName = keyof typeof PATHS;

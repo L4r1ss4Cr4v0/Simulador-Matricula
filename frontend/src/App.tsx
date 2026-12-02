@@ -11,6 +11,7 @@ import { Curriculos } from "./pages/secretaria/Curriculos";
 import { Cobrancas } from "./pages/secretaria/Cobrancas";
 import { Turmas } from "./pages/secretaria/Turmas";
 import { MinhasTurmas } from "./pages/professor/MinhasTurmas";
+import { InicioAluno } from "./pages/aluno/Inicio";
 import { Matricula } from "./pages/aluno/Matricula";
 import { MinhasMatriculas } from "./pages/aluno/MinhasMatriculas";
 
@@ -83,6 +84,14 @@ export function App() {
       />
       <Route
         path="/aluno"
+        element={
+          <Layout perfil="ALUNO">
+            <InicioAluno />
+          </Layout>
+        }
+      />
+      <Route
+        path="/aluno/matricula"
         element={
           <Layout perfil="ALUNO">
             <Matricula />

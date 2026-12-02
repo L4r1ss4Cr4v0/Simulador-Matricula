@@ -83,7 +83,7 @@ export function Turmas() {
       {!turmas && !erro && <Loading />}
       {turmas && (
         <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8">
-          <div className="grid min-w-[1100px] grid-cols-4 items-start gap-4">
+          <div className="grid min-w-[960px] grid-cols-4 items-start gap-4">
             {COLUNAS.map(({ status, dica }) => {
               const s = STATUS_TURMA[status];
               const lista = filtradas.filter((t) => t.status === status);
@@ -91,8 +91,8 @@ export function Turmas() {
                 <section
                   key={status}
                   aria-label={s.rotulo}
-                  className="flex min-w-0 flex-col gap-3 rounded-lg border-t-[3px] p-3"
-                  style={{ borderTopColor: s.cor, background: s.fundo }}
+                  className="flex min-w-0 flex-col gap-3 border border-t-[3px] border-line bg-white p-3"
+                  style={{ borderTopColor: s.cor }}
                 >
                   <header className="px-1 pt-1">
                     <div className="flex items-center justify-between">
@@ -106,7 +106,7 @@ export function Turmas() {
                   </header>
                   {lista.length === 0 && <p className="px-1 py-4 text-center text-[13px] text-muted">Nenhuma turma</p>}
                   {lista.map((t) => (
-                    <article key={t.id} className="flex flex-col gap-2.5 rounded-md border border-line bg-white p-3.5">
+                    <article key={t.id} className="flex flex-col gap-2.5 border border-line bg-marfim p-3.5">
                       <div>
                         <p className="text-[12px] font-medium text-muted">{t.disciplina.codigo}</p>
                         <p className="text-[15px] leading-snug font-medium">{t.disciplina.nome}</p>

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, AREA, usuarioLogado } from "../api";
-import { AuthLayout } from "../components/AuthLayout";
+import { AuthLayout, CampoIcone } from "../components/AuthLayout";
+import { Icon } from "../components/Icon";
 import { Button, Field, Input, Notice } from "../components/ui";
 
 const ESPERA_REENVIO = 60;
@@ -64,12 +65,12 @@ export function RecuperarSenha() {
       titulo="Redefinir senha"
       subtitulo={
         etapa === "pedir"
-          ? "Informe seu usuário ou o e-mail cadastrado na UTM. Vamos enviar um código de 6 números para o seu e-mail."
-          : "Digite o código que enviamos para o seu e-mail e escolha uma nova senha."
+          ? "Informe seu usuário ou e-mail. Enviaremos um código para o e-mail cadastrado."
+          : undefined
       }
     >
       {etapa === "pedir" ? (
-        <form onSubmit={pedirCodigo} className="flex flex-col gap-5">
+        <form onSubmit={pedirCodigo} className="flex flex-col gap-3.5">
           <Field label="Usuário ou e-mail">
             <Input
               id="recuperar-identificacao"
@@ -81,7 +82,7 @@ export function RecuperarSenha() {
             />
           </Field>
           {erro && <Notice tone="danger">{erro}</Notice>}
-          <Button type="submit" block size="lg" className="mt-2" disabled={enviando}>
+          <Button type="submit" block className="mt-2 h-11 text-[12px] tracking-[0.22em] uppercase" disabled={enviando}>
             {enviando ? "Enviando…" : "Enviar código"}
           </Button>
           <Link to="/login" className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
@@ -89,45 +90,48 @@ export function RecuperarSenha() {
           </Link>
         </form>
       ) : (
-        <form onSubmit={redefinir} className="flex flex-col gap-5">
+        <form onSubmit={redefinir} className="flex flex-col gap-3.5">
           {aviso && <Notice tone="info">{aviso}</Notice>}
-          <Field label="Código recebido por e-mail">
-            <Input
-              id="recuperar-codigo"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="\d{6}"
-              maxLength={6}
-              placeholder="000000"
-              required
-              className="text-center text-[22px] tracking-[0.4em]"
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-            />
-          </Field>
-          <Field label="Nova senha">
+          <Input
+            id="recuperar-codigo"
+            aria-label="Código recebido por e-mail"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            placeholder="Código de 6 números"
+            required
+            className="text-center !text-[18px] tracking-[0.3em] placeholder:text-[14px] placeholder:tracking-normal"
+            value={codigo}
+            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+          />
+          <CampoIcone icone={<Icon name="lock" size={18} />}>
             <Input
               id="recuperar-senha"
               type="password"
+              aria-label="Nova senha"
+              placeholder="Nova senha"
               autoComplete="new-password"
               required
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
             />
-          </Field>
-          <Field label="Confirme a nova senha">
+          </CampoIcone>
+          <CampoIcone icone={<Icon name="lock" size={18} />}>
             <Input
               id="recuperar-confirmacao"
               type="password"
+              aria-label="Confirme a nova senha"
+              placeholder="Confirme a nova senha"
               autoComplete="new-password"
               required
               value={confirmacao}
               onChange={(e) => setConfirmacao(e.target.value)}
             />
-          </Field>
-          <p className="-mt-2 text-[13px] text-muted">Pelo menos 8 caracteres, com letras e números.</p>
+          </CampoIcone>
+          <p className="-mt-1 text-[12px] text-muted">Mínimo de 8 caracteres, com letras e números.</p>
           {erro && <Notice tone="danger">{erro}</Notice>}
-          <Button type="submit" block size="lg" disabled={enviando}>
+          <Button type="submit" block className="h-11 text-[12px] tracking-[0.22em] uppercase" disabled={enviando}>
             {enviando ? "Salvando…" : "Redefinir senha"}
           </Button>
           <div className="flex items-center justify-between text-sm">

@@ -1,12 +1,13 @@
-import type { ReactNode } from "react";
-import { Link, Navigate, NavLink, useNavigate } from "react-router-dom";
+import { useState, type ReactNode } from "react";
 import {
-  AREA,
-  NOME_PERFIL,
-  sair,
-  usuarioLogado,
-  type Perfil,
-} from "../api";
+  Link,
+  Navigate,
+  NavLink,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { Icon, type IconName } from "./Icon";
+import { AREA, NOME_PERFIL, sair, usuarioLogado, type Perfil } from "../api";
 
 export function Logo({
   to = "/",
@@ -25,10 +26,14 @@ export function Logo({
     >
       <img src="/logo-utm.webp" alt="" className="h-10 w-auto" />
       <span className="flex flex-col leading-none">
-        <span className={`text-[17px] font-semibold tracking-tight ${claro ? "text-white" : "text-primary"}`}>
+        <span
+          className={`text-[17px] font-semibold tracking-tight ${claro ? "text-white" : "text-primary"}`}
+        >
           UTM
         </span>
-        <span className={`mt-1 text-[11px] whitespace-nowrap ${claro ? "text-white/75" : "text-muted"} max-sm:hidden`}>
+        <span
+          className={`mt-1 text-[11px] whitespace-nowrap ${claro ? "text-white/75" : "text-muted"} max-sm:hidden`}
+        >
           Universidade Thales de Mileto
         </span>
       </span>
@@ -47,11 +52,80 @@ export const MENU: Record<Perfil, [string, string][]> = {
     ["/secretaria/cobrancas", "Cobranças"],
   ],
   ALUNO: [
-    ["/aluno", "Matrícula"],
+    ["/aluno", "Início"],
+    ["/aluno/matricula", "Matrícula"],
     ["/aluno/matriculas", "Minhas matrículas"],
   ],
   PROFESSOR: [["/professor", "Minhas turmas"]],
 };
+
+function Listras() {
+  return (
+    <span aria-hidden className="absolute inset-y-0 left-0 z-10 flex">
+      <span className="w-[5px] bg-primary" />
+      <span className="w-[3px] bg-white" />
+      <span className="w-[2px] bg-primary" />
+    </span>
+  );
+}
+
+function iniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+const ICONE: Record<string, IconName> = {
+  "/secretaria": "dashboard",
+  "/secretaria/cursos": "book",
+  "/secretaria/pessoas": "users",
+  "/secretaria/curriculos": "layers",
+  "/secretaria/periodos": "calendar",
+  "/secretaria/turmas": "grid",
+  "/secretaria/cobrancas": "receipt",
+  "/aluno": "dashboard",
+  "/aluno/matricula": "cap",
+  "/aluno/matriculas": "list",
+  "/professor": "users",
+};
+
+function Menu({
+  perfil,
+  onNavegar,
+}: {
+  perfil: Perfil;
+  onNavegar?: () => void;
+}) {
+  return (
+    <nav className="flex flex-col gap-1 pr-3 pl-5" aria-label="Menu">
+      <p className="px-3 pb-3 text-[10px] tracking-[0.3em] text-muted uppercase">
+        {NOME_PERFIL[perfil]}
+      </p>
+      {MENU[perfil].map(([to, rotulo]) => (
+        <NavLink
+          key={to}
+          to={to}
+          end
+          onClick={onNavegar}
+          className={({ isActive }) =>
+            `relative flex h-11 items-center gap-3 px-3 text-[14px] transition ${
+              isActive
+                ? "bg-primary-50 font-medium text-primary before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary"
+                : "text-ink/70 hover:bg-stage hover:text-primary"
+            }`
+          }
+        >
+          <Icon name={ICONE[to] ?? "file"} size={18} />
+          {rotulo}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 export function Layout({
   perfil,
@@ -61,59 +135,102 @@ export function Layout({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [aberto, setAberto] = useState(false);
   const usuario = usuarioLogado();
   if (!usuario) return <Navigate to="/login" replace />;
   if (usuario.perfil !== perfil)
     return <Navigate to={AREA[usuario.perfil]} replace />;
 
+  const secao = MENU[perfil].find(([to]) => to === pathname)?.[1] ?? "";
+  const sairDaConta = () => {
+    sair();
+    navigate("/login", { replace: true });
+  };
+
+  const lateral = (
+    <>
+      <Link
+        to={AREA[perfil]}
+        className="flex flex-col items-center gap-2.5 border-b border-line px-6 pt-8 pb-6"
+        aria-label="Universidade Thales de Mileto, página inicial"
+      >
+        <img src="/logo-utm.webp" alt="" className="h-[72px] w-auto" />
+        <span className="font-display text-[22px] leading-none font-extrabold tracking-[0.28em] text-primary">
+          UTM
+        </span>
+      </Link>
+      <div className="mt-7 flex-1 overflow-y-auto">
+        <Menu perfil={perfil} onNavegar={() => setAberto(false)} />
+      </div>
+      <button
+        type="button"
+        onClick={sairDaConta}
+        className="flex h-14 items-center gap-3 border-t border-line px-6 text-[12px] tracking-[0.18em] text-muted uppercase transition hover:text-primary"
+      >
+        <Icon name="logout" size={18} />
+        Sair
+      </button>
+    </>
+  );
+
   return (
-    <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 border-t-[3px] border-b border-t-primary border-b-line bg-white">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-4 px-4 sm:px-8 lg:gap-x-10">
-          <Logo to={AREA[perfil]} className="h-16" />
-          <nav
-            className="order-3 -mx-4 flex h-12 w-[calc(100%+2rem)] items-stretch gap-7 overflow-x-auto border-t border-line px-4 lg:order-none lg:mx-0 lg:h-16 lg:w-auto lg:border-0 lg:px-0"
-            aria-label="Menu"
-          >
-            {MENU[perfil].map(([to, rotulo]) => (
-              <NavLink
-                key={to}
-                to={to}
-                end
-                className={({ isActive }) =>
-                  `-mb-px flex items-center border-b-2 text-sm whitespace-nowrap transition ${
-                    isActive
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted hover:text-ink"
-                  }`
-                }
-              >
-                {rotulo}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex h-16 items-center gap-3 text-sm sm:gap-4">
-            <div className="text-right leading-tight">
-              <p className="max-w-[120px] truncate sm:max-w-[220px]">{usuario.nome}</p>
-              <p className="text-xs text-muted">{NOME_PERFIL[usuario.perfil]}</p>
-            </div>
-            <span className="h-6 w-px bg-line" />
-            <button
-              type="button"
-              className="rounded-md border border-line px-4 py-2 text-muted transition hover:border-ink hover:text-ink"
-              onClick={() => {
-                sair();
-                navigate("/login", { replace: true });
-              }}
-            >
-              Sair
-            </button>
-          </div>
+    <div className="min-h-screen bg-stage lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+      <aside className="relative border-r border-line bg-white max-lg:hidden">
+        <Listras />
+        <div className="sticky top-0 flex h-screen flex-col pl-[10px]">{lateral}</div>
+      </aside>
+      {aberto && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setAberto(false)}
+          />
+          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-white pl-[10px]">
+            <Listras />
+            {lateral}
+          </aside>
         </div>
-      </header>
-      <main className="mx-auto flex max-w-[1280px] flex-col gap-7 px-4 pt-8 pb-16 sm:px-8 sm:pt-10">
-        {children}
-      </main>
+      )}
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b-2 border-primary bg-white px-4 sm:px-8">
+          <button
+            type="button"
+            aria-label="Abrir menu"
+            onClick={() => setAberto(true)}
+            className="grid h-10 w-10 place-items-center rounded-md text-ink hover:bg-stage lg:hidden"
+          >
+            <Icon name="menu" size={20} />
+          </button>
+          <img src="/logo-utm.webp" alt="" className="h-9 w-auto lg:hidden" />
+          <p className="truncate text-[12px] tracking-[0.22em] text-muted uppercase max-sm:hidden">
+            {secao}
+          </p>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="text-right leading-tight">
+              <p className="max-w-[140px] truncate text-sm sm:max-w-[220px]">
+                {usuario.nome}
+              </p>
+              <p className="text-xs text-muted">
+                {NOME_PERFIL[usuario.perfil]}
+              </p>
+            </div>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-[13px] font-medium tracking-wider text-white">
+              {iniciais(usuario.nome)}
+            </span>
+          </div>
+        </header>
+        <main className="mx-auto flex max-w-[1240px] flex-col gap-8 px-4 pt-10 pb-20 sm:px-10">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

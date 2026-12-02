@@ -38,7 +38,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${tamanho} ${VARIANTES[variant]} ${block ? "w-full" : ""} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[3px] font-medium tracking-wide whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${tamanho} ${VARIANTES[variant]} ${block ? "w-full" : ""} ${className}`}
     />
   );
 }
@@ -52,7 +52,7 @@ export function IconButton({
     <button
       type="button"
       {...props}
-      className={`grid h-9 w-9 place-items-center rounded-md border border-line bg-white text-ink transition hover:border-ink ${className}`}
+      className={`grid h-9 w-9 place-items-center rounded-[3px] border border-line bg-white text-ink transition hover:border-primary hover:text-primary ${className}`}
     >
       <Icon name={icon} size={16} />
     </button>
@@ -60,7 +60,7 @@ export function IconButton({
 }
 
 const caixa =
-  "h-11 w-full rounded-md border border-line bg-white px-3.5 text-[15px] outline-none transition placeholder:text-[#a9a6a1] focus:border-primary";
+  "h-11 w-full rounded-[3px] border border-line bg-white px-3.5 text-[15px] outline-none transition placeholder:text-[#a9a6a1] focus:border-primary";
 
 export function Field({
   label,
@@ -140,15 +140,15 @@ export function Seg<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex gap-5 border-b border-line">
+    <div className="inline-flex flex-wrap gap-7 border-b border-line">
       {options.map(([v, rotulo]) => (
         <button
           key={v}
           type="button"
           onClick={() => onChange(v)}
-          className={`-mb-px h-9 border-b-2 text-[13px] whitespace-nowrap transition ${
+          className={`-mb-px h-10 border-b-2 text-[12px] tracking-[0.14em] whitespace-nowrap uppercase transition ${
             v === value
-              ? "border-ink text-ink"
+              ? "border-primary text-primary"
               : "border-transparent text-muted hover:text-ink"
           }`}
         >
@@ -167,7 +167,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-lg border border-line bg-white ${className}`}>
+    <div className={`rounded-[4px] border border-line bg-white ${className}`}>
       {children}
     </div>
   );
@@ -185,7 +185,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
       <div className="max-w-[680px]">
-        <h1 className="text-[28px] leading-tight font-normal tracking-tight">
+        <h1 className="font-display text-[30px] leading-tight font-extrabold tracking-[-0.02em] text-ink">
           {title}
         </h1>
         {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
@@ -277,7 +277,7 @@ export function Loading({ texto = "Carregando…" }: { texto?: string }) {
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line px-5 py-8 text-center text-sm text-muted">
+    <div className="rounded-[4px] border border-dashed border-[#d9d2c8] bg-white px-5 py-8 text-center text-sm text-muted">
       {children}
     </div>
   );
@@ -300,11 +300,11 @@ export function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-verde-escuro/60 p-6"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-vinho-escuro/70 p-6"
       onMouseDown={onClose}
     >
       <div
-        className="w-full overflow-hidden rounded-lg bg-white"
+        className="w-full overflow-hidden rounded-[4px] border-t-[3px] border-primary bg-white"
         style={{ maxWidth: width }}
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
@@ -312,7 +312,7 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-7 py-5">
           <div>
-            <h2 className="text-lg font-medium">{title}</h2>
+            <h2 className="font-display text-[19px] leading-tight font-extrabold tracking-tight">{title}</h2>
             {subtitle && (
               <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>
             )}
@@ -338,9 +338,9 @@ export function Tabela({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="overflow-x-auto rounded-[4px] border border-line bg-white">
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-        <thead className="bg-stage text-[12px] tracking-wider text-muted uppercase">
+        <thead className="border-b border-line text-[11px] tracking-wider text-muted uppercase">
           <tr>
             {colunas.map((c) => {
               const [rotulo, classe] = typeof c === "string" ? [c, ""] : c;
@@ -378,7 +378,7 @@ export function Busca({
   placeholder: string;
 }) {
   return (
-    <div className="flex h-11 w-[260px] max-w-full items-center gap-2.5 rounded-md border border-line bg-white px-3.5 text-muted focus-within:border-ink">
+    <div className="flex h-11 w-[260px] max-w-full items-center gap-2.5 rounded-[3px] border border-line bg-white px-3.5 text-muted focus-within:border-primary">
       <Icon name="search" size={17} />
       <input
         className="w-full bg-transparent text-sm text-ink outline-none"

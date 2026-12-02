@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, AREA, salvarSessao, usuarioLogado } from "../api";
-import { AuthLayout } from "../components/AuthLayout";
-import { Button, Field, Input, Notice } from "../components/ui";
+import { AuthLayout, CampoIcone } from "../components/AuthLayout";
+import { Icon } from "../components/Icon";
+import { Button, Input, Notice } from "../components/ui";
 
 export function Login() {
   const navigate = useNavigate();
@@ -31,38 +32,37 @@ export function Login() {
   };
 
   return (
-    <AuthLayout
-      titulo="Sua matrícula, do currículo à sala de aula."
-      subtitulo="Alunos, professores e secretaria da Universidade Thales de Mileto entram com o usuário e a senha cadastrados pela UTM."
-    >
-      <form onSubmit={entrar} className="flex flex-col gap-5">
+    <AuthLayout titulo="Login">
+      <form onSubmit={entrar} className="flex flex-col gap-3">
         {aviso && <Notice tone="success">{aviso}</Notice>}
-        <Field label="Usuário">
+        <CampoIcone icone={<Icon name="user" size={18} />}>
           <Input
             id="login-usuario"
-            placeholder="ana.souza"
+            aria-label="Usuário"
+            placeholder="Usuário"
             autoComplete="username"
             required
             value={login}
             onChange={(e) => setLogin(e.target.value)}
           />
-        </Field>
-        <Field label="Senha">
+        </CampoIcone>
+        <CampoIcone icone={<Icon name="lock" size={18} />}>
           <Input
             id="login-senha"
             type="password"
-            placeholder="••••••••"
+            aria-label="Senha"
+            placeholder="Senha"
             autoComplete="current-password"
             required
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
           />
-        </Field>
-        <Link to="/recuperar-senha" className="-mt-2 self-end text-sm text-primary underline-offset-4 hover:underline">
+        </CampoIcone>
+        <Link to="/recuperar-senha" className="-mt-0.5 self-end text-[13px] text-primary underline-offset-4 hover:underline">
           Esqueceu a senha?
         </Link>
         {erro && <Notice tone="danger">{erro}</Notice>}
-        <Button type="submit" block size="lg" className="mt-2" disabled={enviando}>
+        <Button type="submit" block className="mt-3 h-11 text-[12px] tracking-[0.22em] uppercase" disabled={enviando}>
           {enviando ? "Entrando…" : "Entrar"}
         </Button>
       </form>

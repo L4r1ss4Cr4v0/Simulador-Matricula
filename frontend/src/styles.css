@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-primary: #781d1c;
   --color-primary-600: #591313;
   --color-primary-50: #f8eeed;
+  --color-vinho: #3a0c0c;
+  --color-vinho-escuro: #240606;
+  --color-marfim: #f8f5f0;
   --color-verde: #0f432d;
   --color-verde-escuro: #0a2e24;
   --color-verde-50: #edf4f0;
   --color-dourado: #b39a6b;
   --color-page: #ffffff;
-  --color-stage: #f6f5f3;
+  --color-stage: #f4f0ea;
   --color-stage-2: #ecebe8;
-  --color-line: #e5e3df;
+  --color-line: #e4ddd3;
   --color-ink: #1c2320;
   --color-muted: #6b6f6c;
   --color-ok: #1f6b45;
@@ -42,3 +46,4 @@
     outline-offset: 2px;
   }
 }
+

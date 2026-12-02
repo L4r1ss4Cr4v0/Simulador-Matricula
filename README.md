@@ -259,7 +259,7 @@ O back-end segue o mesmo MVC do Mobilis, com dois pacotes a mais:
 - **`dto`** (novo): `records` com os corpos das requisições (validados) e as respostas montadas pelos services, como uma turma com o nome da disciplina e do professor.
 - **`security`** (novo): configuração do Spring Security, emissão do token e controle de tentativas de login.
 
-O front-end é uma SPA: `pages` (telas por perfil), `components` (layout com header, componentes de UI) e `api.ts` (tipos, chamadas REST com o token e tratamento de erros).
+O front-end é uma SPA: `pages` (telas por perfil), `components` (layout com menu lateral e header, tela de acesso, componentes de UI) e `api.ts` (tipos, chamadas REST com o token e tratamento de erros).
 
 ### Diagrama de Pacotes
 
@@ -470,11 +470,11 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 │       ├── api.ts                         # 🔌 Tipos, chamadas REST com JWT e erros.
 │       ├── api.test.ts                    # 🧪 Testes do front-end (Vitest).
 │       ├── styles.css                     # 🎨 Tokens do design system.
-│       ├── /components                    # 🧱 Layout (header), AuthLayout, ui, Icon.
+│       ├── /components                    # 🧱 Layout (menu lateral e header), AuthLayout, ui, Icon.
 │       └── /pages
 │           ├── Login.tsx, RecuperarSenha.tsx
 │           ├── /secretaria                # 🏛️ Painel, Cursos, Pessoas, Currículos, Períodos, Turmas, Cobranças
-│           ├── /aluno                     # 🎓 Matrícula, MinhasMatriculas
+│           ├── /aluno                     # 🎓 Inicio, Matricula, MinhasMatriculas
 │           └── /professor                 # 👩‍🏫 MinhasTurmas
 │
 └── /backend                               # 📁 Spring Boot
@@ -520,8 +520,8 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 | <img src="docs/telas/11-secretaria-cobrancas.png" alt="Cobranças" width="420px"> | <img src="docs/telas/12-aluno-matricula.png" alt="Matrícula do aluno" width="420px"> |
 | **Minhas matrículas** | **Turmas do professor** |
 | <img src="docs/telas/13-aluno-minhas-matriculas.png" alt="Minhas matrículas" width="420px"> | <img src="docs/telas/14-professor-turmas.png" alt="Turmas do professor" width="420px"> |
-| **Esqueci minha senha** | |
-| <img src="docs/telas/15-recuperar-senha.png" alt="Redefinir senha com o código do e-mail" width="420px"> | |
+| **Esqueci minha senha** | **Início do aluno** |
+| <img src="docs/telas/15-recuperar-senha.png" alt="Redefinir senha com o código do e-mail" width="420px"> | <img src="docs/telas/16-aluno-inicio.png" alt="Início do aluno: grade, prazo e valor do semestre" width="420px"> |
 
 ### 💻 Exemplo de Saída da API
 

@@ -1,49 +1,37 @@
 import type { ReactNode } from "react";
-import { Logo } from "./Layout";
+import { Link } from "react-router-dom";
+import { FundoVinho } from "./FundoVinho";
 
 export function AuthLayout({
   titulo,
   subtitulo,
   children,
-  largura = 420,
 }: {
   titulo: string;
-  subtitulo: string;
+  subtitulo?: string;
   children: ReactNode;
-  largura?: number;
 }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
-      <section className="flex min-h-screen flex-col items-center px-8 py-10 sm:px-14 xl:px-20">
-        <Logo className="self-start" to="/login" />
-        <div className="my-auto w-full py-14" style={{ maxWidth: largura }}>
-          <h1 className="text-[44px] leading-[1.05] font-normal tracking-tight">
-            {titulo}
-          </h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            {subtitulo}
-          </p>
-          <div className="mt-10">{children}</div>
-        </div>
-      </section>
-      <aside
-        className="sticky top-0 flex h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-verde-escuro px-12 text-center max-lg:hidden"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 50% 42%, rgba(15,67,45,0.95) 0%, rgba(10,46,36,1) 62%), repeating-linear-gradient(45deg, rgba(179,154,107,0.06) 0 2px, transparent 2px 22px)",
-        }}
-      >
-        <img
-          src="/logo-utm-grande.webp"
-          alt="Brasão da Universidade Thales de Mileto"
-          className="w-[min(78%,440px)] drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
-        />
-        <div>
-          <p className="text-[13px] tracking-[0.28em] text-dourado uppercase">Portal de matrículas</p>
-          <p className="mt-2 text-[22px] text-white">Universidade Thales de Mileto</p>
-        </div>
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-primary" />
-      </aside>
+    <div className="relative isolate grid min-h-screen place-items-center overflow-hidden px-4 py-4">
+      <FundoVinho />
+      <main className="w-full max-w-[400px] border-[5px] border-white bg-white px-7 pt-7 pb-7 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.75)] outline outline-1 -outline-offset-[10px] outline-primary/40 sm:px-10 [&_input]:h-11 [&_input]:text-[14px] [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-line [&_input]:bg-transparent [&_input]:px-0 [&_input]:focus:border-primary">
+        <Link to="/login" className="mx-auto block w-fit" aria-label="Universidade Thales de Mileto">
+          <img src="/logo-utm.webp" alt="Brasão da Universidade Thales de Mileto" className="h-14 w-auto" />
+        </Link>
+        <h1 className="mt-4 text-center font-display text-[26px] leading-none font-extrabold tracking-[-0.03em] text-ink">{titulo}</h1>
+        <span aria-hidden className="mx-auto mt-3 block h-[2px] w-8 bg-primary" />
+        {subtitulo && <p className="mt-3 text-center text-[13px] leading-relaxed text-muted">{subtitulo}</p>}
+        <div className="mt-6 text-[14px]">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+export function CampoIcone({ icone, children }: { icone: ReactNode; children: ReactNode }) {
+  return (
+    <div className="relative [&_input]:!pl-8">
+      <span className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-muted">{icone}</span>
+      {children}
     </div>
   );
 }
