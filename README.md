@@ -39,7 +39,7 @@
 - [Funcionalidades Principais](#-funcionalidades-principais)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Modelo de Análise](#-modelo-de-análise)
-- [Projeto Estrutural e Arquitetura](#-projeto-estrutural-e-arquitetura)
+- [Arquitetura](#-arquitetura)
 - [Instalação e Execução](#-instalação-e-execução)
 - [Deploy](#-deploy)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
@@ -57,6 +57,7 @@
 * 🗂️ **Repositório:** [github.com/L4r1ss4Cr4v0/Simulador-Matricula](https://github.com/L4r1ss4Cr4v0/Simulador-Matricula)
 * 🧭 **Modelagem UML:** [`docs/uml`](docs/uml). A pasta `v1` guarda os diagramas do início do projeto, a `v2` a versão corrigida após a implementação e a `v3` a versão atual, com a recuperação de senha. Os arquivos `.puml` são a fonte (PlantUML) e os `.svg`, as imagens.
 * 🖼️ **Telas:** [`docs/telas`](docs/telas)
+* 📖 **Documentação da API:** [principais rotas](#3-principais-rotas) e [exemplos com cURL](#-exemplo-de-saída-no-terminal-para-back-end-api-cli)
 
 ---
 
@@ -74,7 +75,7 @@
 6. no fim do período (automático ou antecipado pela secretaria), as turmas com 3 ou mais alunos ficam **ativas** e as outras são **canceladas**;
 7. o professor consulta os alunos de cada disciplina que leciona.
 
-**Contexto.** Projeto acadêmico do 2º período de Engenharia de Software (PUC Minas), com a mesma arquitetura do projeto anterior (Mobilis): Spring Boot no back-end em MVC, SPA em React + Vite + Tailwind no front-end e o mesmo design system. O banco é o MongoDB Atlas e a autenticação usa Spring Security.
+**Contexto.** Projeto acadêmico do 2º período de Engenharia de Software (PUC Minas): o sistema de matrículas da Universidade Thales de Mileto (UTM), com Spring Boot no back-end em MVC, SPA em React + Vite + Tailwind no front-end, MongoDB Atlas como banco e autenticação pelo Spring Security.
 
 ---
 
@@ -101,9 +102,9 @@
 
 ### 💻 Front-end
 
-* **Biblioteca:** React 19.1
-* **Linguagem:** TypeScript 5.8
-* **Estilização:** Tailwind CSS 4.1, com a estrutura de componentes do Mobilis e a identidade da UTM em `styles.css`: vermelho `#781d1c` como cor principal e verde `#0f432d`, tirados do brasão.
+* **Framework/Biblioteca:** React 19.1
+* **Linguagem/Superset:** TypeScript 5.8
+* **Estilização:** Tailwind CSS 4.1 com a identidade visual da UTM em `styles.css`: vermelho `#781d1c` como cor principal e verde `#0f432d` em detalhes, tirados do brasão. Fonte Plus Jakarta Sans, servida pelo próprio projeto (`@fontsource/plus-jakarta-sans`).
 * **Rotas:** React Router 7
 * **Gerenciamento de Estado:** estado local dos componentes; a sessão (token JWT e usuário) fica no `localStorage`
 * **Build Tool:** Vite 6
@@ -112,15 +113,17 @@
 
 * **Linguagem/Runtime:** Java 25 (JDK)
 * **Framework:** Spring Boot 4.0.0 (Spring Web MVC)
-* **Segurança:** Spring Security (OAuth2 Resource Server com JWT HS256, `@PreAuthorize` por perfil, BCrypt)
-* **Banco de Dados:** MongoDB Atlas, via Spring Data MongoDB (`MongoTemplate`)
+* **Banco de Dados:** MongoDB Atlas
+* **ORM / Query Builder:** Spring Data MongoDB (`MongoTemplate`, sem repositories)
+* **Autenticação:** Spring Security (OAuth2 Resource Server com JWT HS256, `@PreAuthorize` por perfil, senhas com BCrypt)
 * **Validação:** Jakarta Bean Validation
 * **Build e dependências:** Apache Maven
 
-### ⚙️ Infraestrutura
+### ⚙️ Infraestrutura & DevOps
 
-* **Banco na nuvem:** MongoDB Atlas
-* **Deploy sugerido:** Render (API, com o `backend/Dockerfile`) e Vercel (front-end, com o `frontend/vercel.json`)
+* **Containerização:** Docker (`backend/Dockerfile`, build em duas etapas: Maven + JRE 25)
+* **Cloud:** Render (API), Vercel (front-end, com o `frontend/vercel.json`), MongoDB Atlas (banco) e Brevo (envio de e-mail)
+* **CI/CD:** não configurado; o deploy acontece a cada push, pela integração do Render e da Vercel com o GitHub
 
 ---
 
@@ -255,17 +258,62 @@ Fonte PlantUML: [`docs/uml/v3/casos-de-uso.puml`](docs/uml/v3/casos-de-uso.puml)
 
 ---
 
-## 🏗 Projeto Estrutural e Arquitetura
+## 🏗 Arquitetura
 
-O back-end segue o mesmo MVC do Mobilis, com dois pacotes a mais:
+**Visão geral.** É uma aplicação web em três partes: uma **SPA em React** no navegador, uma **API REST em Spring Boot** (monólito organizado em camadas, padrão MVC) e o **MongoDB Atlas**. Dois serviços ficam fora do sistema: o **sistema de cobranças**, simulado na coleção `cobrancas`, e o **serviço de e-mail** (Brevo), usado na recuperação de senha. A escolha de um monólito em camadas mantém o projeto simples de executar e de entregar, deixa cada regra de negócio num único lugar (os services) e combina com o modelo de classes pedido no enunciado.
 
-- **`model`**: documentos do MongoDB. `Usuario` é abstrata e guarda `Aluno`, `Professor` e `Secretaria` na mesma coleção (`usuarios`). As associações são referências por id, porque cada entidade é um documento próprio. `ItemCobranca` fica embutido em `Cobranca`.
-- **`service`**: regras de negócio e acesso ao banco pelo `MongoTemplate`, sem repositories.
+**Principais componentes**
+
+- **`model`**: documentos do MongoDB. `Usuario` é abstrata e guarda `Aluno`, `Professor` e `Secretaria` na mesma coleção (`usuarios`), diferenciados por `@TypeAlias`. As associações são referências por id, porque cada entidade é um documento próprio. `ItemCobranca` fica embutido em `Cobranca`.
+- **`service`**: regras de negócio e acesso ao banco pelo `MongoTemplate`.
 - **`controller`**: rotas REST em `/api`, protegidas por perfil com `@PreAuthorize`. O `ErroController` converte qualquer exceção em `{status, message}` sem detalhes técnicos.
-- **`dto`** (novo): `records` com os corpos das requisições (validados) e as respostas montadas pelos services, como uma turma com o nome da disciplina e do professor.
-- **`security`** (novo): configuração do Spring Security, emissão do token e controle de tentativas de login.
+- **`dto`**: `records` com os corpos das requisições (validados) e as respostas montadas pelos services, como uma turma com o nome da disciplina e do professor.
+- **`security`**: configuração do Spring Security, emissão do token e controle de tentativas de login.
+- **Front-end**: `pages` (telas por perfil), `components` (layout com menu lateral recolhível e header, tela de acesso, componentes de UI) e `api.ts` (tipos, chamadas REST com o token e tratamento de erros).
 
-O front-end é uma SPA: `pages` (telas por perfil), `components` (layout com menu lateral e header, tela de acesso, componentes de UI) e `api.ts` (tipos, chamadas REST com o token e tratamento de erros).
+**Padrões de projeto adotados**
+
+- **MVC em camadas** (Controller → Service → banco): o controller só traduz HTTP; a regra fica no service.
+- **Service Layer**: cada regra de negócio (RN01 a RN11) está em um único service.
+- **DTO**: o contrato da API é separado dos documentos do banco.
+- **Herança com coleção única**: os três perfis compartilham login e senha na mesma coleção.
+- **Tratamento centralizado de erros** com `@RestControllerAdvice`.
+
+**Fluxo de dados (exemplo: matrícula)**
+
+1. A tela chama `api.ts`, que envia o token no cabeçalho `Authorization: Bearer`.
+2. O Spring Security valida o JWT e o perfil (`ALUNO`) antes de chegar ao `MatriculaController`.
+3. O `MatriculaService` confere o período aberto, o curso do aluno e os limites de 4 + 2 (RN01 a RN03).
+4. O `TurmaService` reserva a vaga com uma única operação atômica no MongoDB, que só soma 1 se a turma tiver menos de 60 inscritos (RN04).
+5. A matrícula é gravada e o `CobrancaService` recalcula e envia a cobrança do semestre (RN06).
+6. A API devolve um DTO e a tela se atualiza.
+
+**Decisões arquiteturais**
+
+- **`MongoTemplate` em vez de repositories**: as regras de vaga e de código de recuperação precisam de atualizações condicionais e atômicas (`findAndModify` com `$inc`), que ficam explícitas e garantem o limite de 60 sem transações.
+- **JWT sem sessão (OAuth2 Resource Server)**: a API não guarda sessão, o perfil vai no token e cada rota é liberada com `@PreAuthorize`.
+- **Cobrança recalculada a cada mudança**: a notificação sempre leva a lista completa e o total, então reenvios não duplicam valores.
+- **Encerramento automático** com `@Scheduled`: o período fecha sozinho na data de fim, sem depender de alguém clicar.
+- **E-mail pela API HTTPS do Brevo**: o plano gratuito do Render bloqueia as portas SMTP.
+
+**Trade-offs e limitações**
+
+- Sem transações entre documentos: a consistência vem das operações atômicas e de uma trava por aluno e semestre no `CobrancaService`. Essa trava vale para uma instância da API; com várias instâncias seria preciso uma transação ou trava distribuída.
+- O JWT não pode ser revogado antes de expirar: sair do sistema apaga o token só no navegador.
+- O controle de tentativas de login fica em memória, então zera quando a API reinicia.
+- O sistema de cobranças é simulado por uma coleção, sem integração com um sistema real.
+
+### Diagramas principais
+
+| Visão geral (pacotes e arquitetura) | Camadas: controllers, services e segurança |
+| :---: | :---: |
+| <a href="docs/uml/v3/pacotes.svg"><img src="docs/uml/v3/pacotes.svg" alt="Diagrama de pacotes" width="380px"></a> | <a href="docs/uml/v3/classes-camadas.svg"><img src="docs/uml/v3/classes-camadas.svg" alt="Diagrama de classes das camadas" width="380px"></a> |
+| **Modelo de dados (domínio)** | **Fluxo principal: matricular-se** |
+| <a href="docs/uml/v3/classes-dominio.svg"><img src="docs/uml/v3/classes-dominio.svg" alt="Diagrama de classes do domínio" width="380px"></a> | <a href="docs/uml/v3/sequencia-matricula.svg"><img src="docs/uml/v3/sequencia-matricula.svg" alt="Diagrama de sequência da matrícula" width="380px"></a> |
+| **Fluxo de autenticação: recuperar a senha** | **API (rotas)** |
+| <a href="docs/uml/v3/sequencia-recuperacao-senha.svg"><img src="docs/uml/v3/sequencia-recuperacao-senha.svg" alt="Diagrama de sequência da recuperação de senha" width="380px"></a> | [Tabela das principais rotas](#3-principais-rotas) |
+
+Cada diagrama aparece em tamanho real nas seções abaixo.
 
 ### Diagrama de Pacotes
 
@@ -380,6 +428,13 @@ O `application.properties` lê o arquivo `backend/.env` automaticamente.
 
 > **Obs:** em projetos **Vite**, só variáveis que começam com `VITE_` chegam ao código do navegador.
 
+#### 3. Variáveis de Ambiente no deploy (Render e Vercel)
+
+| Onde | Variáveis |
+| :--- | :--- |
+| **Render** (API) | `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`, `CORS_ORIGINS` (com a URL da Vercel), `APP_SEED`, `APP_SEED_SENHA`, `BREVO_API_KEY` e `EMAIL_REMETENTE` |
+| **Vercel** (front-end) | `VITE_API_URL=https://<sua-api>.onrender.com/api` |
+
 ---
 
 ### 📦 Instalação de Dependências
@@ -387,14 +442,20 @@ O `application.properties` lê o arquivo `backend/.env` automaticamente.
 ```bash
 git clone https://github.com/L4r1ss4Cr4v0/Simulador-Matricula.git
 cd Simulador-Matricula
+```
 
+#### Front-end (React)
+
+```bash
 cd frontend
 npm install
-cd ..
+```
 
+#### Back-end (Spring Boot)
+
+```bash
 cd backend
 mvn clean install
-cd ..
 ```
 
 ---
@@ -531,9 +592,9 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 | **Detalhes da disciplina** | **Financeiro do aluno** |
 | <img src="docs/telas/17-aluno-disciplina.png" alt="Detalhes da disciplina com a ocupação da turma" width="420px"> | <img src="docs/telas/18-aluno-financeiro.png" alt="Financeiro: total do semestre e divisão por disciplina" width="420px"> |
 
-### 💻 Exemplo de Saída da API
+### 💻 Exemplo de Saída no Terminal (para Back-end, API, CLI)
 
-#### 1. Login
+#### 1. Demonstração da API (Exemplo com cURL)
 
 ```bash
 curl -X POST 'http://localhost:8080/api/auth/login' \
@@ -596,7 +657,9 @@ curl -X POST 'http://localhost:8080/api/matriculas' \
 
 São **154 testes automatizados**: 131 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 23 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
 
-### Como executar
+### Testes Unitários e de Integração
+
+Os testes de unidade, de integração e de regressão do back-end rodam com Maven; os do front-end, com Vitest:
 
 ```bash
 cd backend
@@ -644,11 +707,15 @@ Depois de cada falha, os testes de regressão verificam **invariantes** do banco
 
 | Defeito | Teste que encontrou | Correção |
 | :--- | :--- | :--- |
-| A mensagem de bloqueio dizia "6 min" para um bloqueio de 5 | `TentativasLoginTest` | `fix: show the right lockout time and token expiration` |
+| A mensagem de bloqueio dizia "6 min" para um bloqueio de 5 | `TentativasLoginTest` | corrigido no commit `test: add unit, integration, regression and frontend tests` |
 | O `expiraEm` do login tinha frações de segundo que o token não tem | `TokenServiceTest` | mesmo commit |
-| Com matrículas simultâneas do mesmo aluno, a cobrança podia ficar com uma disciplina desfeita | `BugsCorrigidosRegressaoTest.corridaDoMesmoAluno` (invariantes) | `fix: keep billing consistent under concurrent enrollments` |
+| Com matrículas simultâneas do mesmo aluno, a cobrança podia ficar com uma disciplina desfeita | `BugsCorrigidosRegressaoTest.corridaDoMesmoAluno` (invariantes) | trava por aluno e semestre no `CobrancaService`, no mesmo commit |
 
-### Teste manual com os dados de demonstração
+### Testes End-to-End (E2E)
+
+O projeto não tem testes E2E automatizados no navegador. O caminho de ponta a ponta é coberto pelos testes de integração, que sobem a API inteira com o Spring Security e um MongoDB em memória, e pelo `FluxoCompletoRegressaoTest`, que percorre um semestre completo (UC01 a UC17). Pela interface, siga o roteiro manual abaixo.
+
+#### Roteiro manual com os dados de demonstração
 
 1. Entre como `ana.souza`: ela já tem 3 obrigatórias e 1 optativa em 2027/1. Tente uma 5ª obrigatória (recusada) e veja o valor em **Minhas matrículas**.
 2. Cancele uma matrícula e veja a vaga voltar para a turma e a cobrança mudar.
@@ -698,6 +765,6 @@ Depois de cada falha, os testes de regressão verificam **invariantes** do banco
 
 ## 📄 Licença
 
-Este projeto é distribuído sob a **Licença MIT**.
+Este projeto é distribuído sob a **[Licença MIT](LICENSE)**.
 
 ---
