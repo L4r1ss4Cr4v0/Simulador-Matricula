@@ -55,6 +55,7 @@ export const MENU: Record<Perfil, [string, string][]> = {
     ["/aluno", "Início"],
     ["/aluno/matricula", "Matrícula"],
     ["/aluno/matriculas", "Minhas matrículas"],
+    ["/aluno/financeiro", "Financeiro"],
   ],
   PROFESSOR: [["/professor", "Minhas turmas"]],
 };
@@ -89,6 +90,7 @@ const ICONE: Record<string, IconName> = {
   "/secretaria/cobrancas": "receipt",
   "/aluno": "dashboard",
   "/aluno/matricula": "cap",
+  "/aluno/financeiro": "wallet",
   "/aluno/matriculas": "list",
   "/professor": "users",
 };
@@ -96,23 +98,32 @@ const ICONE: Record<string, IconName> = {
 function Menu({
   perfil,
   onNavegar,
+  curta = false,
 }: {
   perfil: Perfil;
   onNavegar?: () => void;
+  curta?: boolean;
 }) {
   return (
-    <nav className="flex flex-col gap-1 pr-3 pl-5" aria-label="Menu">
-      <p className="px-3 pb-3 text-[10px] tracking-[0.3em] text-muted uppercase">
-        {NOME_PERFIL[perfil]}
-      </p>
+    <nav
+      className={`flex flex-col gap-1 ${curta ? "px-3" : "pr-3 pl-5"}`}
+      aria-label="Menu"
+    >
+      {!curta && (
+        <p className="px-3 pb-3 text-[10px] tracking-[0.3em] text-muted uppercase">
+          {NOME_PERFIL[perfil]}
+        </p>
+      )}
       {MENU[perfil].map(([to, rotulo]) => (
         <NavLink
           key={to}
           to={to}
           end
           onClick={onNavegar}
+          title={curta ? rotulo : undefined}
+          aria-label={curta ? rotulo : undefined}
           className={({ isActive }) =>
-            `relative flex h-11 items-center gap-3 px-3 text-[14px] transition ${
+            `relative flex h-11 items-center gap-3 text-[14px] transition ${curta ? "justify-center" : "px-3"} ${
               isActive
                 ? "bg-primary-50 font-medium text-primary before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary"
                 : "text-ink/70 hover:bg-stage hover:text-primary"
@@ -120,7 +131,7 @@ function Menu({
           }
         >
           <Icon name={ICONE[to] ?? "file"} size={18} />
-          {rotulo}
+          {!curta && rotulo}
         </NavLink>
       ))}
     </nav>
@@ -137,6 +148,22 @@ export function Layout({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [aberto, setAberto] = useState(false);
+  const [recolhida, setRecolhida] = useState(() => {
+    try {
+      return localStorage.getItem("menu-recolhido") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const alternar = () =>
+    setRecolhida((r) => {
+      try {
+        localStorage.setItem("menu-recolhido", r ? "0" : "1");
+      } catch {
+        /* sem armazenamento: só não lembra a escolha */
+      }
+      return !r;
+    });
   const usuario = usuarioLogado();
   if (!usuario) return <Navigate to="/login" replace />;
   if (usuario.perfil !== perfil)
@@ -148,37 +175,62 @@ export function Layout({
     navigate("/login", { replace: true });
   };
 
-  const lateral = (
+  const lateral = (curta: boolean) => (
     <>
       <Link
         to={AREA[perfil]}
-        className="flex flex-col items-center gap-2.5 border-b border-line px-6 pt-8 pb-6"
+        className={`flex flex-col items-center gap-2.5 border-b border-line ${curta ? "px-2 pt-6 pb-5" : "px-6 pt-8 pb-6"}`}
         aria-label="Universidade Thales de Mileto, página inicial"
       >
-        <img src="/logo-utm.webp" alt="" className="h-[72px] w-auto" />
-        <span className="font-display text-[22px] leading-none font-extrabold tracking-[0.28em] text-primary">
+        <img
+          src="/logo-utm.webp"
+          alt=""
+          className={`w-auto transition-all ${curta ? "h-10" : "h-[72px]"}`}
+        />
+        <span
+          className={`font-display leading-none font-extrabold text-primary ${curta ? "text-[13px] tracking-[0.18em]" : "text-[22px] tracking-[0.28em]"}`}
+        >
           UTM
         </span>
       </Link>
       <div className="mt-7 flex-1 overflow-y-auto">
-        <Menu perfil={perfil} onNavegar={() => setAberto(false)} />
+        <Menu
+          perfil={perfil}
+          curta={curta}
+          onNavegar={() => setAberto(false)}
+        />
       </div>
       <button
         type="button"
         onClick={sairDaConta}
-        className="flex h-14 items-center gap-3 border-t border-line px-6 text-[12px] tracking-[0.18em] text-muted uppercase transition hover:text-primary"
+        title={curta ? "Sair" : undefined}
+        aria-label={curta ? "Sair" : undefined}
+        className={`flex h-14 items-center gap-3 border-t border-line text-[12px] tracking-[0.18em] text-muted uppercase transition hover:text-primary ${curta ? "justify-center" : "px-6"}`}
       >
         <Icon name="logout" size={18} />
-        Sair
+        {!curta && "Sair"}
       </button>
     </>
   );
 
   return (
-    <div className="min-h-screen bg-stage lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+    <div
+      className={`min-h-screen bg-stage lg:grid ${recolhida ? "lg:grid-cols-[82px_minmax(0,1fr)]" : "lg:grid-cols-[256px_minmax(0,1fr)]"}`}
+    >
       <aside className="relative border-r border-line bg-white max-lg:hidden">
         <Listras />
-        <div className="sticky top-0 flex h-screen flex-col pl-[10px]">{lateral}</div>
+        <div className="sticky top-0 flex h-screen flex-col pl-[10px]">
+          {lateral(recolhida)}
+          <button
+            type="button"
+            onClick={alternar}
+            aria-label={recolhida ? "Expandir menu" : "Recolher menu"}
+            title={recolhida ? "Expandir menu" : "Recolher menu"}
+            className="absolute top-[86px] -right-3.5 z-20 grid h-7 w-7 place-items-center rounded-full border border-line bg-white text-muted shadow-sm transition hover:border-primary hover:text-primary"
+          >
+            <Icon name={recolhida ? "chevRight" : "chevLeft"} size={14} />
+          </button>
+        </div>
       </aside>
       {aberto && (
         <div
@@ -195,7 +247,7 @@ export function Layout({
           />
           <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-white pl-[10px]">
             <Listras />
-            {lateral}
+            {lateral(false)}
           </aside>
         </div>
       )}

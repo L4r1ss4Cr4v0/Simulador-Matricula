@@ -14,6 +14,7 @@ package "frontend (React + Vite)" as FE {
     package aluno
     package professor
     artifact "Login.tsx" as login
+    artifact "RecuperarSenha.tsx" as recuperar
   }
   package components
   artifact "api.ts" as apits

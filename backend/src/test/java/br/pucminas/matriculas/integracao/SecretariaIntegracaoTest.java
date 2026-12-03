@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static org.springframework.data.mongodb.core.query.Query.query;
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -220,7 +223,7 @@ class SecretariaIntegracaoTest extends IntegracaoBase {
     class Exclusoes {
 
         @Test
-        @DisplayName("não exclui disciplina em currículo, curso com alunos, professor com turmas nem aluno com matrículas")
+        @DisplayName("não exclui disciplina em currículo, curso com alunos nem professor com turmas")
         void protegidas() throws Exception {
             Map<String, String> turmas = gerarCurriculo("2027/1", curso, professor, d1);
             abrirPeriodo("2027/1");
@@ -230,7 +233,29 @@ class SecretariaIntegracaoTest extends IntegracaoBase {
             DELETE(secretaria, "/api/disciplinas/" + d1).andExpect(status().isConflict());
             DELETE(secretaria, "/api/cursos/" + curso).andExpect(status().isConflict());
             DELETE(secretaria, "/api/professores/" + professor).andExpect(status().isConflict());
-            DELETE(secretaria, "/api/alunos/" + ana).andExpect(status().isConflict());
+        }
+
+        @Test
+        @DisplayName("excluir um aluno apaga em cascata matrículas, cobranças e códigos de recuperação, e libera as vagas")
+        void alunoEmCascata() throws Exception {
+            Map<String, String> turmas = gerarCurriculo("2027/1", curso, professor, d1);
+            abrirPeriodo("2027/1");
+            String ana = criarAluno("ana", curso);
+            String bia = criarAluno("bia", curso);
+            matricular(token("ana"), turmas.get(d1), "OBRIGATORIA").andExpect(status().isCreated());
+            matricular(token("bia"), turmas.get(d1), "OBRIGATORIA").andExpect(status().isCreated());
+            POST(null, "/api/auth/senha/esqueci", json("identificacao", "ana")).andExpect(status().isAccepted());
+            assertThat(inscritos(turmas.get(d1))).isEqualTo(2);
+
+            DELETE(secretaria, "/api/alunos/" + ana).andExpect(status().isNoContent());
+
+            assertThat(mongo.exists(query(where("id").is(ana)), br.pucminas.matriculas.model.Usuario.class)).isFalse();
+            assertThat(mongo.exists(query(where("alunoId").is(ana)), br.pucminas.matriculas.model.Matricula.class)).isFalse();
+            assertThat(mongo.exists(query(where("alunoId").is(ana)), br.pucminas.matriculas.model.Cobranca.class)).isFalse();
+            assertThat(mongo.exists(query(where("usuarioId").is(ana)), br.pucminas.matriculas.model.RecuperacaoSenha.class)).isFalse();
+            assertThat(inscritos(turmas.get(d1))).isEqualTo(1);
+            assertThat(mongo.exists(query(where("alunoId").is(bia)), br.pucminas.matriculas.model.Cobranca.class)).isTrue();
+            POST(null, "/api/auth/login", json("login", "ana", "senha", SENHA)).andExpect(status().isUnauthorized());
         }
 
         @Test

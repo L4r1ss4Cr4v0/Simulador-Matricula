@@ -11,6 +11,8 @@ import { Curriculos } from "./pages/secretaria/Curriculos";
 import { Cobrancas } from "./pages/secretaria/Cobrancas";
 import { Turmas } from "./pages/secretaria/Turmas";
 import { MinhasTurmas } from "./pages/professor/MinhasTurmas";
+import { DisciplinaAluno } from "./pages/aluno/Disciplina";
+import { Financeiro } from "./pages/aluno/Financeiro";
 import { InicioAluno } from "./pages/aluno/Inicio";
 import { Matricula } from "./pages/aluno/Matricula";
 import { MinhasMatriculas } from "./pages/aluno/MinhasMatriculas";
@@ -87,6 +89,22 @@ export function App() {
         element={
           <Layout perfil="ALUNO">
             <InicioAluno />
+          </Layout>
+        }
+      />
+      <Route
+        path="/aluno/disciplinas/:turmaId"
+        element={
+          <Layout perfil="ALUNO">
+            <DisciplinaAluno />
+          </Layout>
+        }
+      />
+      <Route
+        path="/aluno/financeiro"
+        element={
+          <Layout perfil="ALUNO">
+            <Financeiro />
           </Layout>
         }
       />

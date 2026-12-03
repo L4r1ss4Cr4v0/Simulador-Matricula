@@ -2,10 +2,13 @@ package br.pucminas.matriculas.service;
 
 import br.pucminas.matriculas.dto.AlunoRequest;
 import br.pucminas.matriculas.model.Aluno;
+import br.pucminas.matriculas.model.Cobranca;
 import br.pucminas.matriculas.model.Curso;
 import br.pucminas.matriculas.model.Matricula;
 import br.pucminas.matriculas.model.Perfil;
+import br.pucminas.matriculas.model.RecuperacaoSenha;
 import br.pucminas.matriculas.model.StatusMatricula;
+import br.pucminas.matriculas.security.TentativasLogin;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,10 +24,14 @@ public class AlunoService {
 
     private final MongoTemplate mongo;
     private final AuthService auth;
+    private final TurmaService turmas;
+    private final TentativasLogin tentativas;
 
-    public AlunoService(MongoTemplate mongo, AuthService auth) {
+    public AlunoService(MongoTemplate mongo, AuthService auth, TurmaService turmas, TentativasLogin tentativas) {
         this.mongo = mongo;
         this.auth = auth;
+        this.turmas = turmas;
+        this.tentativas = tentativas;
     }
 
     public List<Aluno> listar() {
@@ -51,11 +58,17 @@ public class AlunoService {
         return mongo.save(a);
     }
 
+    /** Exclui o aluno e, em cascata, tudo o que é dele: matrículas, cobranças e códigos de recuperação de senha. */
     public void remover(String id) {
         Aluno a = buscar(id);
-        if (mongo.exists(query(where("alunoId").is(id)), Matricula.class))
-            throw AuthService.conflito(a.getNome() + " tem histórico de matrículas e não pode ser excluído.");
+        List<Matricula> ativas = mongo.find(
+                query(where("alunoId").is(id).and("status").is(StatusMatricula.ATIVA)), Matricula.class);
+        mongo.remove(query(where("alunoId").is(id)), Matricula.class);
+        ativas.forEach(m -> turmas.liberarVaga(m.getTurmaId()));
+        mongo.remove(query(where("alunoId").is(id)), Cobranca.class);
+        mongo.remove(query(where("usuarioId").is(id)), RecuperacaoSenha.class);
         mongo.remove(a);
+        tentativas.limpar(a.getLogin());
     }
 
     private boolean temMatriculaAtiva(String alunoId) {

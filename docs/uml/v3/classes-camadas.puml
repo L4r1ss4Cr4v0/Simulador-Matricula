@@ -208,6 +208,8 @@ CobrancaController --> CobrancaService
 AuthService --> TokenService
 AuthService --> TentativasLogin
 AlunoService --> AuthService
+AlunoService --> TurmaService : libera vagas
+AlunoService --> TentativasLogin
 ProfessorService --> AuthService
 CursoService --> DisciplinaService
 ProfessorService --> TurmaService

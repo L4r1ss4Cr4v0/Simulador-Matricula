@@ -171,6 +171,13 @@ export function Pessoas() {
           texto={
             <>
               Excluir <b>{excluir.nome}</b>? A pessoa perde o acesso ao sistema.
+              {excluir.perfil === "ALUNO" && (
+                <>
+                  {" "}
+                  Todo o histórico dela (matrículas e cobranças) também é apagado e as vagas nas turmas são liberadas. Não
+                  dá para desfazer.
+                </>
+              )}
             </>
           }
           acao="Excluir"

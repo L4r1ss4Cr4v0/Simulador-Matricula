@@ -83,7 +83,7 @@
 - 🔐 **Login para todos os perfis (Spring Security):** token JWT assinado, senhas com BCrypt, acesso por perfil (`ALUNO`, `PROFESSOR`, `SECRETARIA`) e bloqueio de 5 minutos após 5 tentativas erradas.
 - 🔑 **Esqueci minha senha:** a pessoa informa o usuário ou o e-mail e recebe um código de 6 números no e-mail cadastrado; com ele define uma nova senha (código válido por 15 minutos, de uso único).
 - 📚 **Cursos e disciplinas:** nome, créditos e disciplinas de cada curso; código, nome, créditos e valor de cada disciplina.
-- 👥 **Alunos e professores:** cadastro com usuário e senha (mínimo de 8 caracteres, com letras e números).
+- 👥 **Alunos e professores:** cadastro com usuário e senha (mínimo de 8 caracteres, com letras e números). Excluir um aluno apaga em cascata as matrículas e cobranças dele e libera as vagas.
 - 🗓️ **Currículo do semestre:** por curso, as disciplinas oferecidas e o professor de cada uma; turmas podem ser incluídas ou retiradas até o encerramento.
 - ⏱️ **Períodos de matrícula:** um por semestre, sem sobreposição, com encerramento automático na data de fim (agendador do Spring) ou antecipado.
 - 📝 **Matrícula do aluno:** até 4 obrigatórias e 2 optativas, só em disciplinas do seu curso, sem repetir disciplina; a vaga é reservada de forma atômica no MongoDB, então a turma nunca passa de 60 alunos.
@@ -91,7 +91,9 @@
 - ✅ **Ativação ou cancelamento das disciplinas:** no encerramento, turmas com 3 ou mais alunos ficam ativas; nas outras, as matrículas passam a "disciplina cancelada".
 - 💳 **Sistema de cobranças:** a cada inscrição, cancelamento ou cancelamento de turma, o aluno recebe a cobrança atualizada (itens e valor total), visível para ele e para a secretaria.
 - 👩‍🏫 **Alunos por disciplina:** o professor vê apenas as próprias turmas, com nome, RA, e-mail e tipo de inscrição de cada aluno.
-- 📊 **Painel e quadro de turmas:** resumo do semestre e quadro com colunas por situação (aberta, lotada, ativa, cancelada).
+- 📊 **Painel e quadro de turmas:** prazo do período, mosaico das turmas por situação e lista das turmas abaixo do mínimo; quadro com colunas por situação (aberta, lotada, ativa, cancelada).
+- 🏠 **Início do aluno:** a grade do semestre (vagas de obrigatórias e optativas) e o prazo da matrícula; cada disciplina abre os detalhes (professor, créditos, valor e ocupação da turma).
+- 💰 **Financeiro do aluno:** o valor total do semestre, a divisão por disciplina e os semestres anteriores.
 
 ---
 
@@ -155,7 +157,7 @@
 | RN07 | O professor só vê as turmas que leciona. |
 | RN08 | Senhas são guardadas com hash BCrypt; cada perfil só acessa as próprias funções. |
 | RN09 | Há um período de matrícula por semestre e um currículo por curso e semestre. |
-| RN10 | Não se exclui disciplina que está em algum currículo, curso com alunos, nem professor com turmas. |
+| RN10 | Não se exclui disciplina que está em algum currículo, curso com alunos, nem professor com turmas. Excluir um aluno apaga em cascata tudo o que é dele (matrículas, cobranças e códigos de recuperação de senha) e libera as vagas que ele ocupava nas turmas. |
 | RN11 | O código de recuperação tem 6 números, vale por 15 minutos, serve uma única vez e deixa de valer após 5 tentativas erradas; pedir outro só depois de 60 s e invalida o anterior. A resposta ao pedido é a mesma exista ou não a conta, e o código é guardado com hash. |
 
 > [!NOTE]
@@ -190,6 +192,7 @@ Fonte PlantUML: [`docs/uml/v3/casos-de-uso.puml`](docs/uml/v3/casos-de-uso.puml)
 **Como** secretaria, **quero** cadastrar alunos com nome, matrícula (RA), e-mail, curso, usuário e senha **para** que eles possam se matricular.
 - [ ] Usuário e RA são únicos.
 - [ ] A senha tem pelo menos 8 caracteres, com letras e números, e é guardada com hash.
+- [ ] Ao excluir um aluno, as matrículas e cobranças dele também são apagadas e as vagas nas turmas são liberadas.
 
 #### US05 · Manter professores
 **Como** secretaria, **quero** cadastrar professores com nome, titulação, e-mail, usuário e senha **para** atribuí-los às turmas.
@@ -235,6 +238,9 @@ Fonte PlantUML: [`docs/uml/v3/casos-de-uso.puml`](docs/uml/v3/casos-de-uso.puml)
 
 #### US14 · Consultar minhas matrículas e cobrança
 **Como** aluno, **quero** ver minhas matrículas do semestre e o valor enviado para cobrança **para** acompanhar minha situação.
+- [ ] No início vejo minha grade (vagas preenchidas e livres) e o prazo da matrícula.
+- [ ] Cada disciplina da grade abre os detalhes: professor, créditos, valor e quantos lugares da turma estão ocupados.
+- [ ] Na aba Financeiro vejo o valor total do semestre, quanto cada disciplina representa e os semestres anteriores.
 
 #### US15 · Ver os alunos das minhas disciplinas
 **Como** professor, **quero** ver a lista de alunos matriculados em cada disciplina que leciono **para** me preparar para as aulas.
@@ -293,9 +299,9 @@ A recuperação de senha foi acrescentada depois da v2, então os diagramas ganh
 | :--- | :--- |
 | Casos de uso | UC18 · Recuperar senha por e-mail, com o ator externo **Serviço de E-mail**. |
 | Classes · domínio | Classe `RecuperacaoSenha` (hash do código, validade, tentativas, uso) ligada a `Usuario`. |
-| Classes · camadas | `AuthController` ganhou `esqueciSenha` e `redefinirSenha`; novos `RecuperacaoSenhaService` e `EmailService`. |
+| Classes · camadas | `AuthController` ganhou `esqueciSenha` e `redefinirSenha`; novos `RecuperacaoSenhaService` e `EmailService`. `AlunoService` passou a depender de `TurmaService` e `TentativasLogin`, porque a exclusão do aluno é em cascata e libera as vagas. |
 | Classes · dto | `EsqueciSenhaRequest`, `RedefinirSenhaRequest` e `Mensagem`. |
-| Pacotes | Nó externo do serviço de e-mail (Brevo, API HTTPS). |
+| Pacotes | Nó externo do serviço de e-mail (Brevo, API HTTPS) e a tela `RecuperarSenha.tsx`. |
 | Sequência | Diagrama novo da recuperação de senha. |
 
 ### Correção dos diagramas (v1 → v2)
@@ -474,7 +480,7 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 │       └── /pages
 │           ├── Login.tsx, RecuperarSenha.tsx
 │           ├── /secretaria                # 🏛️ Painel, Cursos, Pessoas, Currículos, Períodos, Turmas, Cobranças
-│           ├── /aluno                     # 🎓 Inicio, Matricula, MinhasMatriculas
+│           ├── /aluno                     # 🎓 Inicio, Matricula, MinhasMatriculas, Disciplina, Financeiro
 │           └── /professor                 # 👩‍🏫 MinhasTurmas
 │
 └── /backend                               # 📁 Spring Boot
@@ -521,7 +527,9 @@ java -jar target/simulador-matricula-backend-1.0.0.jar
 | **Minhas matrículas** | **Turmas do professor** |
 | <img src="docs/telas/13-aluno-minhas-matriculas.png" alt="Minhas matrículas" width="420px"> | <img src="docs/telas/14-professor-turmas.png" alt="Turmas do professor" width="420px"> |
 | **Esqueci minha senha** | **Início do aluno** |
-| <img src="docs/telas/15-recuperar-senha.png" alt="Redefinir senha com o código do e-mail" width="420px"> | <img src="docs/telas/16-aluno-inicio.png" alt="Início do aluno: grade, prazo e valor do semestre" width="420px"> |
+| <img src="docs/telas/15-recuperar-senha.png" alt="Redefinir senha com o código do e-mail" width="420px"> | <img src="docs/telas/16-aluno-inicio.png" alt="Início do aluno: grade e prazo do semestre" width="420px"> |
+| **Detalhes da disciplina** | **Financeiro do aluno** |
+| <img src="docs/telas/17-aluno-disciplina.png" alt="Detalhes da disciplina com a ocupação da turma" width="420px"> | <img src="docs/telas/18-aluno-financeiro.png" alt="Financeiro: total do semestre e divisão por disciplina" width="420px"> |
 
 ### 💻 Exemplo de Saída da API
 
@@ -586,7 +594,7 @@ curl -X POST 'http://localhost:8080/api/matriculas' \
 
 ## 🧪 Testes
 
-São **153 testes automatizados**: 130 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 23 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
+São **154 testes automatizados**: 131 no back-end (JUnit 5, Mockito, Spring Boot Test, Spring Security Test) e 23 no front-end (Vitest). Os testes de integração sobem a aplicação inteira contra um **MongoDB em memória** ([mongo-java-server](https://github.com/bwaldvogel/mongo-java-server)), então não precisam do Atlas, de Docker nem de internet. Um relógio controlável simula a abertura e o fim dos períodos.
 
 ### Como executar
 
@@ -606,7 +614,7 @@ npm test                          # testes do front-end (Vitest)
 | Camada | Quantidade | Onde | O que cobre |
 | :--- | :---: | :--- | :--- |
 | **Unitário** | 62 | `backend/src/test/.../unitario` | Regras das classes do domínio sem banco e sem Spring (turma, período, matrícula, cobrança, curso, currículo), bloqueio de login, token JWT e validação de credenciais no `AuthService` (com Mockito) e regras do código de recuperação de senha. |
-| **Integração** | 50 | `backend/src/test/.../integracao` | A API de ponta a ponta: Spring Security (401, 403, CORS, bloqueio), funções da secretaria, matrícula do aluno, encerramento do período (manual e pelo agendador) lista de alunos do professor e recuperação de senha por e-mail (com um serviço de e-mail falso), gravando no MongoDB. |
+| **Integração** | 51 | `backend/src/test/.../integracao` | A API de ponta a ponta: Spring Security (401, 403, CORS, bloqueio), funções da secretaria, matrícula do aluno, encerramento do período (manual e pelo agendador) lista de alunos do professor e recuperação de senha por e-mail (com um serviço de e-mail falso), gravando no MongoDB. |
 | **Regressão** | 18 | `backend/src/test/.../regressao` | Um semestre completo seguindo UC01 a UC17; os defeitos já corrigidos (CORS, corrida pelas 60 vagas, cliques simultâneos, cancelamento duplo, nome do curso na turma, tempo de bloqueio, validade do token); consistência dos dados de demonstração; e o **alinhamento da documentação com o código**: diagramas UML v3 (atributos, métodos, enums, DTOs, classes de cada camada), requisitos e histórias do README e a tabela de rotas. |
 | **Front-end** | 23 | `frontend/src/api.test.ts` | Sessão e expiração, situação do período, token no cabeçalho, mensagens de erro da API, nova tentativa em 503, saída automática em 401 e formatação de moeda e data e chamadas da recuperação de senha. |
 
@@ -627,7 +635,7 @@ Depois de cada falha, os testes de regressão verificam **invariantes** do banco
 | RF10, RN05 · mínimo de 3 no fim do período | `TurmaTest.consolidar`, `EncerramentoIntegracaoTest` |
 | RF11, RN06 · sistema de cobranças | `MatriculaECobrancaTest$CobrancaDoSemestre`, `MatriculaIntegracaoTest.cancelar`, `EncerramentoIntegracaoTest.encerrarManual`, invariantes |
 | RF12, RN07 · alunos por disciplina | `ProfessorIntegracaoTest` |
-| RN10 · exclusões protegidas | `SecretariaIntegracaoTest$Exclusoes` |
+| RN10 · exclusões protegidas e exclusão de aluno em cascata | `SecretariaIntegracaoTest$Exclusoes` |
 | RF13, RN11, US16 · recuperação de senha | `RecuperacaoSenhaTest`, `RecuperacaoSenhaIntegracaoTest` |
 | Diagramas e documentação | `AlinhamentoDocumentacaoRegressaoTest` |
 | Todos os casos de uso em sequência | `FluxoCompletoRegressaoTest` |

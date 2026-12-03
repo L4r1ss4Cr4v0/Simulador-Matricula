@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   api,
-  brl,
   situacaoPeriodo,
   usuarioLogado,
   type Matricula,
@@ -11,8 +10,6 @@ import {
 import { Icon } from "../../components/Icon";
 import { Loading, Notice } from "../../components/ui";
 import { Banner, dataCurta, Prazo, Secao } from "../../components/Visao";
-
-const TONS = ["#1c2320", "#4b514e", "#7c817e", "#a9ada9", "#cfd1cc", "#e3e4df"];
 
 export function InicioAluno() {
   const [oferta, setOferta] = useState<Oferta | null>(null);
@@ -34,10 +31,6 @@ export function InicioAluno() {
   const ativas = oferta.matriculas.filter((m) => m.status === "ATIVA");
   const obrig = ativas.filter((m) => m.tipo === "OBRIGATORIA");
   const opt = ativas.filter((m) => m.tipo === "OPTATIVA");
-  const total = ativas.reduce(
-    (s, m) => s + Number(m.turma.disciplina.valor),
-    0,
-  );
 
   const texto = !p
     ? "Nenhum período de matrícula no momento."
@@ -86,54 +79,6 @@ export function InicioAluno() {
               <Prazo periodo={p} />
             </Secao>
           )}
-          <Secao titulo="Valor do semestre">
-            <p className="font-display text-[40px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
-              {brl(total)}
-            </p>
-            {ativas.length > 0 ? (
-              <>
-                <div
-                  className="mt-5 flex h-3 gap-[2px]"
-                  role="img"
-                  aria-label="Divisão do valor por disciplina"
-                >
-                  {ativas.map((m, i) => (
-                    <span
-                      key={m.id}
-                      style={{
-                        flexGrow: Number(m.turma.disciplina.valor),
-                        background: TONS[i % TONS.length],
-                      }}
-                    />
-                  ))}
-                </div>
-                <ul className="mt-5 flex flex-col gap-2.5">
-                  {ativas.map((m, i) => (
-                    <li
-                      key={m.id}
-                      className="flex items-center gap-3 text-[13px]"
-                    >
-                      <span
-                        className="h-2.5 w-2.5 shrink-0"
-                        style={{ background: TONS[i % TONS.length] }}
-                      />
-                      <span className="min-w-0 flex-1 truncate">
-                        {m.turma.disciplina.nome}
-                      </span>
-                      <span className="text-muted tabular-nums">
-                        {brl(m.turma.disciplina.valor)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="mt-3 text-[14px] text-muted">
-                A cobrança é calculada a partir das disciplinas em que você se
-                matricular.
-              </p>
-            )}
-          </Secao>
         </div>
       </div>
     </>
@@ -184,25 +129,24 @@ function Grupo({
             );
           const ativa = m.turma.status === "ATIVA";
           return (
-            <li
-              key={m.id}
-              className="relative flex h-[84px] flex-col justify-between border border-ink bg-white px-4 py-3"
-            >
-              <span className="truncate pr-4 text-[14px] leading-snug font-semibold">
-                {m.turma.disciplina.nome}
-              </span>
-              <span className="flex items-center justify-between gap-2 text-[12px] text-muted">
-                <span className="truncate">{m.turma.professorNome}</span>
-                <span className="shrink-0">
-                  {m.turma.disciplina.creditos} créditos
+            <li key={m.id}>
+              <Link
+                to={`/aluno/disciplinas/${m.turma.id}`}
+                className="group relative flex h-[84px] flex-col justify-between border border-ink bg-white px-4 py-3 transition hover:bg-ink hover:text-white"
+              >
+                <span className="truncate pr-4 text-[14px] leading-snug font-semibold">{m.turma.disciplina.nome}</span>
+                <span className="flex items-center justify-between gap-2 text-[12px] text-muted group-hover:text-white/70">
+                  <span className="truncate">{m.turma.professorNome}</span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    Detalhes
+                    <Icon name="arrowRight" size={13} />
+                  </span>
                 </span>
-              </span>
-              <span
-                title={
-                  ativa ? "Turma confirmada" : "Aguardando confirmação da turma"
-                }
-                className={`absolute top-3.5 right-3.5 h-2 w-2 rounded-full ${ativa ? "bg-verde" : "bg-primary"}`}
-              />
+                <span
+                  title={ativa ? "Turma confirmada" : "Aguardando confirmação da turma"}
+                  className={`absolute top-3.5 right-3.5 h-2 w-2 rounded-full ${ativa ? "bg-verde" : "bg-primary"}`}
+                />
+              </Link>
             </li>
           );
         })}
