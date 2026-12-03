@@ -1,9 +1,6 @@
----
+# 🎓 Simulador de Matrículas · Universidade Thales de Mileto (UTM)
 
-# 🎓 Simulador de Matrículas · Universidade Thales de Mileto (UTM) 👨‍💻
-
-> [!NOTE]
-> Sistema web de matrículas de uma universidade: a **secretaria** monta o currículo do semestre e abre o período de matrícula, os **alunos** se inscrevem nas disciplinas e os **professores** consultam quem está matriculado em cada turma.
+Sistema web de matrículas de uma universidade a **secretaria** monta: o currículo do semestre e abre o período de matrícula, os **alunos** se inscrevem nas disciplinas e os **professores** consultam quem está matriculado em cada turma.
 
 <table>
   <tr>
